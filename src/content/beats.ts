@@ -193,7 +193,7 @@ export const sections: Section[] = [
         id: "title",
         ...unassigned,
         ground: "glaze",
-        beats: ["This is, Fountain of Youth.", ...taglineHalves],
+        beats: ["This is, Fountain of Youth."],
         visual: { kind: "title", treatment: media.titleTreatment, vessel: media.vesselGreek },
       },
     ],
