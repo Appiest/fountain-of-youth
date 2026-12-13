@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowCounterClockwise, CaretLeft, CaretRight, CheckCircle, HourglassMedium, Warning } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CaretLeft, CaretRight, CheckCircle, CursorClick, HourglassMedium, Warning } from "@phosphor-icons/react";
 import { useEffect, useReducer, useRef, useState } from "react";
-import { slides, talk } from "@/content/beats";
+import { talk } from "@/content/beats";
 import { BeatFrame } from "./BeatFrame";
 import { ScaledStage } from "./ScaledStage";
-import { entryAfter, entryAt, type BeatEntry, type BeatPosition } from "./deckOrder";
+import { entryAfter, entryAt, orderedBeats, slides, type BeatEntry, type BeatPosition } from "./deckOrder";
 import { useKeyBindings } from "./presenterHooks";
 import { useDeckChannel } from "./useDeckChannel";
 
@@ -41,9 +41,9 @@ function clockText(seconds: number) {
 }
 
 const paceStyles = {
-  waiting: { Icon: HourglassMedium, tone: "text-paper/70" },
-  onTime: { Icon: CheckCircle, tone: "text-water-pale" },
-  late: { Icon: Warning, tone: "text-ochre" },
+  waiting: { Icon: HourglassMedium, tone: "text-cream/70" },
+  onTime: { Icon: CheckCircle, tone: "text-glaze" },
+  late: { Icon: Warning, tone: "text-gold-lit" },
 };
 
 function paceOf(clock: Clock) {
@@ -55,10 +55,12 @@ function paceOf(clock: Clock) {
 }
 
 const controlClass =
-  "flex h-11 items-center gap-2 rounded-xl bg-night-raised px-4 text-sm font-bold transition-[background-color,scale] duration-150 ease-ui hover:bg-earth-deep active:scale-[0.96]";
+  "flex h-11 items-center gap-2 rounded-xl bg-navy-raised px-4 text-sm font-bold transition-[background-color,scale] duration-150 ease-ui hover:bg-navy active:scale-[0.96]";
 
+/** The script of the section on the screen. A click mark shows each phrase on which the presenter clicks. */
 function ScriptLines({ current }: { current: BeatEntry }) {
   const currentLine = useRef<HTMLLIElement>(null);
+  const sectionBeats = orderedBeats.filter((entry) => entry.slide.sectionId === current.slide.sectionId);
 
   useEffect(() => {
     currentLine.current?.scrollIntoView({ block: "nearest" });
@@ -66,18 +68,20 @@ function ScriptLines({ current }: { current: BeatEntry }) {
 
   return (
     <ol className="flex flex-col gap-3">
-      {current.slide.beats.map((beat, step) => {
-        const isCurrent = step === current.step;
+      {sectionBeats.map(({ beat, slide, step, number }) => {
+        const isCurrent = number === current.number;
+        const startsScene = step === 0;
         return (
           <li
             key={beat.id}
             ref={isCurrent ? currentLine : undefined}
             aria-current={isCurrent ? "step" : undefined}
-            className={`grid grid-cols-[3.5rem_1fr] gap-4 text-2xl leading-snug ${isCurrent ? "" : "opacity-45"}`}
+            className={`grid grid-cols-[3.5rem_1.75rem_1fr] gap-3 text-2xl leading-snug ${startsScene ? "not-first:mt-3" : ""} ${isCurrent ? "" : "opacity-45"}`}
           >
-            <span className="pt-1 text-base font-bold text-ochre figures-tabular">{clockText(beat.time)}</span>
+            <span className="pt-1 text-base font-bold text-gold-lit figures-tabular">{clockText(beat.time)}</span>
+            <span className="pt-1">{startsScene && <CursorClick size={24} weight="fill" aria-label="Click on this phrase" />}</span>
             <span>
-              {beat.speaker && <b className="mr-2 text-water-pale">{beat.speaker}</b>}
+              {startsScene && slide.speaker && <b className="mr-2 text-glaze">{slide.speaker}</b>}
               {beat.phrase ?? "Nobody speaks."}
             </span>
           </li>
@@ -111,15 +115,15 @@ export function SpeakerView() {
   const isOver = elapsed > talk.seconds;
 
   return (
-    <main className="grid min-h-screen grid-cols-1 gap-5 bg-night p-5 text-paper lg:h-screen lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]">
+    <main className="grid min-h-screen grid-cols-1 gap-5 bg-navy-deep p-5 text-cream lg:h-screen lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]">
       <ScaledStage label="The slide on screen now" className="rounded-xl lg:col-start-1 lg:row-start-1">
         <BeatFrame entry={entry} live={false} showBeatLabel={false} showAssetTags />
       </ScaledStage>
 
       <aside aria-label="Timer and next beat" className="flex flex-col gap-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <div role="timer" className="flex items-baseline gap-3 figures-tabular">
-          <p className={`font-display text-6xl font-bold ${isOver ? "text-ochre" : ""}`}>{clockText(elapsed)}</p>
-          <p className="text-lg text-paper/70">of {clockText(talk.seconds)}</p>
+          <p className={`font-display text-6xl font-bold ${isOver ? "text-gold-lit" : ""}`}>{clockText(elapsed)}</p>
+          <p className="text-lg text-cream/70">of {clockText(talk.seconds)}</p>
         </div>
         <p className={`flex items-center gap-2 text-lg font-semibold ${pace.tone}`}>
           <pace.Icon size={24} weight="bold" aria-hidden />
@@ -144,7 +148,7 @@ export function SpeakerView() {
             <ScaledStage label="The next slide" className="rounded-xl opacity-85">
               <BeatFrame entry={upcoming} live={false} showBeatLabel={false} showAssetTags={false} />
             </ScaledStage>
-            <p className="mt-2 text-base text-paper/70">{upcoming.beat.phrase ?? "Nobody speaks."}</p>
+            <p className="mt-2 text-base text-cream/70">{upcoming.beat.phrase ?? "Nobody speaks."}</p>
           </div>
         )}
       </aside>

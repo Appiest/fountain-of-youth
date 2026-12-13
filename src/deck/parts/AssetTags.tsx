@@ -20,16 +20,16 @@ function groupBySender(assets: Asset[]): WaitingGroup[] {
 }
 
 function senderLine({ lead, others }: WaitingGroup) {
-  if (lead.standIn) return `Stand-in until ${lead.from} sends it`;
-  if (others > 0) return `and ${others} more from ${lead.from}`;
-  return `From ${lead.from}`;
+  const more = others > 0 ? ` and ${others} more` : "";
+  if (lead.standIn) return `Stand-in${more} until ${lead.from} sends the final file`;
+  return others > 0 ? `${more.trim()} from ${lead.from}` : `From ${lead.from}`;
 }
 
 function AssetTag({ group }: { group: WaitingGroup }) {
   const Icon = group.lead.standIn ? ArrowsClockwise : ImageBroken;
   return (
-    <li className="flex items-center gap-4 rounded-2xl bg-paper-raised py-4 pr-7 pl-5 text-earth-deep shadow-lift">
-      <Icon size={40} weight="bold" aria-hidden className="shrink-0 text-clay" />
+    <li className="flex items-center gap-4 rounded-2xl bg-cream-raised py-4 pr-7 pl-5 text-navy shadow-lift">
+      <Icon size={40} weight="bold" aria-hidden className="shrink-0" />
       <p className="text-caption font-semibold">
         {group.lead.needs}
         <span className="block text-fineprint font-normal">{senderLine(group)}</span>
@@ -42,7 +42,7 @@ export function AssetTags({ assets }: { assets: Asset[] }) {
   const waiting = groupBySender(assets);
   if (waiting.length === 0) return null;
   return (
-    <ul aria-label="Files this slide still needs" className="absolute top-10 right-10 z-20 flex flex-col items-end gap-3">
+    <ul aria-label="Files this slide still needs" className="absolute top-8 right-8 z-20 flex flex-col items-end gap-3">
       {waiting.map((group) => (
         <AssetTag key={group.lead.needs} group={group} />
       ))}

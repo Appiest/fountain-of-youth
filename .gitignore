@@ -11,3 +11,6 @@ CLAUDE.md
 docs/
 assets/
 references/
+
+# Written by the Next.js CLI during `next dev`.
+AGENTS.md

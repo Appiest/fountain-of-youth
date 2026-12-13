@@ -1,26 +1,22 @@
 import type { VisualOf } from "@/content/types";
+import { HugeWords } from "../parts/HugeWords";
+import { atStep } from "../parts/steps";
+import type { VisualProps } from "./visualProps";
 
-const sizeSteps = [
-  { maxLetters: 6, size: "text-colossal" },
-  { maxLetters: 14, size: "text-poster" },
-  { maxLetters: 30, size: "text-display" },
-];
+const RING_HEIGHTS = [220, 420, 620, 820, 1020];
+const OVAL_WIDTH_TO_HEIGHT = 282 / 382;
 
-function sizeFor(words: string) {
-  return sizeSteps.find((step) => words.length <= step.maxLetters)?.size ?? "text-headline";
-}
-
-const RIPPLE_RADII = [150, 290, 430, 570, 710];
-
+/** Rings on water, in the shape of the label's oval. */
 function Ripples() {
   return (
-    <svg aria-hidden viewBox="0 0 1920 1080" className="absolute inset-0 h-full w-full">
-      {RIPPLE_RADII.map((radius, index) => (
-        <circle
-          key={radius}
-          cx="1420"
-          cy="560"
-          r={radius}
+    <svg aria-hidden viewBox="0 0 1880 1012" className="absolute inset-0 h-full w-full">
+      {RING_HEIGHTS.map((height, index) => (
+        <ellipse
+          key={height}
+          cx="1400"
+          cy="506"
+          rx={(height * OVAL_WIDTH_TO_HEIGHT) / 2}
+          ry={height / 2}
           fill="none"
           stroke="currentColor"
           strokeWidth="5"
@@ -32,15 +28,11 @@ function Ripples() {
   );
 }
 
-export function HugeWords({ words, ripples = false }: { words: string; ripples?: boolean }) {
+export function WordsVisual({ visual, step }: VisualProps<VisualOf<"words">>) {
   return (
-    <div className="absolute inset-0 flex items-center px-stage-x pb-band">
-      {ripples && <Ripples />}
-      <p className={`enter-punch relative origin-left font-display font-extrabold text-balance ${sizeFor(words)}`}>{words}</p>
-    </div>
+    <>
+      {visual.ripples && <Ripples />}
+      <HugeWords words={atStep(visual.steps, step)} />
+    </>
   );
-}
-
-export function WordsVisual({ visual }: { visual: VisualOf<"words"> }) {
-  return <HugeWords words={visual.words} ripples={visual.ripples} />;
 }

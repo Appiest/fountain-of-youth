@@ -5,6 +5,18 @@ import type { BeatPosition } from "./deckOrder";
 
 type DeckPosition = BeatPosition & { ready: boolean };
 
+/**
+ * scene: a click goes to the first beat of the next scene, and the deck makes the other beats of a scene at their set times.
+ * beat: each click goes on by one beat.
+ */
+export type Stride = "scene" | "beat";
+
+type NavigationOptions = {
+  stride: Stride;
+  /** Runs before a forward click. When it returns true, the click does not move the deck. */
+  interceptForward?: () => boolean;
+};
+
 const SWIPE_DISTANCE_PX = 60;
 const INTERACTIVE_SELECTOR = "a, button, input, [data-interactive]";
 const ACTIVATION_KEYS = new Set([" ", "Enter"]);
@@ -24,17 +36,37 @@ function hashFor({ index, step }: BeatPosition) {
   return step === 0 ? `#${index + 1}` : `#${index + 1}.${step + 1}`;
 }
 
-function advance(current: DeckPosition, stepCounts: number[]): DeckPosition {
-  if (current.step < stepCounts[current.index] - 1) return { ...current, step: current.step + 1 };
+function lastStep(index: number, stepCounts: number[]) {
+  return stepCounts[index] - 1;
+}
+
+function advanceBeat(current: DeckPosition, stepCounts: number[]): DeckPosition {
+  if (current.step < lastStep(current.index, stepCounts)) return { ...current, step: current.step + 1 };
   if (current.index === stepCounts.length - 1) return current;
   return { ...current, index: current.index + 1, step: 0 };
 }
 
-function retreat(current: DeckPosition, stepCounts: number[]): DeckPosition {
+function retreatBeat(current: DeckPosition, stepCounts: number[]): DeckPosition {
   if (current.step > 0) return { ...current, step: current.step - 1 };
   if (current.index === 0) return current;
-  return { ...current, index: current.index - 1, step: stepCounts[current.index - 1] - 1 };
+  return { ...current, index: current.index - 1, step: lastStep(current.index - 1, stepCounts) };
 }
+
+function advanceScene(current: DeckPosition, stepCounts: number[]): DeckPosition {
+  if (current.index === stepCounts.length - 1) return { ...current, step: lastStep(current.index, stepCounts) };
+  return { ...current, index: current.index + 1, step: 0 };
+}
+
+/** Back goes to the last beat of the scene before, where nothing is on a timer. */
+function retreatScene(current: DeckPosition, stepCounts: number[]): DeckPosition {
+  if (current.index === 0) return { ...current, step: 0 };
+  return { ...current, index: current.index - 1, step: lastStep(current.index - 1, stepCounts) };
+}
+
+const moves = {
+  scene: { advance: advanceScene, retreat: retreatScene },
+  beat: { advance: advanceBeat, retreat: retreatBeat },
+};
 
 function isOnControl(target: EventTarget | null) {
   return target instanceof Element && target.closest(INTERACTIVE_SELECTOR) !== null;
@@ -48,10 +80,15 @@ function hasModifier(event: KeyboardEvent) {
   return event.metaKey || event.ctrlKey || event.altKey;
 }
 
-export function useDeckNavigation(stepCounts: number[]) {
+export function useDeckNavigation(stepCounts: number[], { stride, interceptForward }: NavigationOptions) {
   const [position, setPosition] = useState<DeckPosition>({ index: 0, step: 0, ready: false });
   const pointerStart = useRef<number | null>(null);
   const holds = useRef(0);
+  const intercept = useRef(interceptForward);
+
+  useEffect(() => {
+    intercept.current = interceptForward;
+  });
 
   const holdAdvance = useCallback(() => {
     holds.current += 1;
@@ -66,11 +103,17 @@ export function useDeckNavigation(stepCounts: number[]) {
   const next = useCallback(
     (force = false) => {
       if (holds.current > 0 && !force) return;
-      setPosition((current) => advance(current, stepCounts));
+      if (intercept.current?.()) return;
+      setPosition((current) => moves[stride].advance(current, stepCounts));
     },
+    [stepCounts, stride],
+  );
+  const back = useCallback(() => setPosition((current) => moves[stride].retreat(current, stepCounts)), [stepCounts, stride]);
+  /** The timer of a scene uses this. It never leaves the scene. */
+  const stepWithinSlide = useCallback(
+    () => setPosition((current) => (current.step < lastStep(current.index, stepCounts) ? { ...current, step: current.step + 1 } : current)),
     [stepCounts],
   );
-  const back = useCallback(() => setPosition((current) => retreat(current, stepCounts)), [stepCounts]);
   const goToSlide = useCallback((index: number) => setPosition((current) => ({ ...current, index, step: 0 })), []);
 
   useEffect(() => {
@@ -139,5 +182,5 @@ export function useDeckNavigation(stepCounts: number[]) {
     [back],
   );
 
-  return { ...position, next, back, holdAdvance, handlePointerDown, handlePointerUp, handleContextMenu };
+  return { ...position, next, back, stepWithinSlide, goToSlide, holdAdvance, handlePointerDown, handlePointerUp, handleContextMenu };
 }

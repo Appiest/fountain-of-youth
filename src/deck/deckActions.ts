@@ -1,14 +1,36 @@
 import { asset } from "@/lib/asset";
 
-export type DeckActionId = "next" | "back" | "skipVideo" | "fullScreen" | "speakerView" | "facts" | "beatLabel" | "assetTags" | "print" | "notes";
+export type DeckActionId =
+  | "next"
+  | "back"
+  | "skipVideo"
+  | "timedBeats"
+  | "rehearse"
+  | "copyTimes"
+  | "forgetTimes"
+  | "fullScreen"
+  | "speakerView"
+  | "facts"
+  | "beatLabel"
+  | "assetTags"
+  | "print"
+  | "notes";
 
 export type DeckActions = Record<DeckActionId, () => void>;
 
-export const menuGroups: { id: DeckActionId; label: string; keyName: string; staysOpen?: boolean }[][] = [
+export type MenuItem = { id: DeckActionId; label: string; keyName?: string; staysOpen?: boolean };
+
+export const menuGroups: MenuItem[][] = [
   [
     { id: "next", label: "Next", keyName: "→", staysOpen: true },
     { id: "back", label: "Back", keyName: "←", staysOpen: true },
     { id: "skipVideo", label: "Skip the video", keyName: "Shift →" },
+  ],
+  [
+    { id: "timedBeats", label: "Play the beats of a scene by timer", keyName: "T" },
+    { id: "rehearse", label: "Record beat times", keyName: "R" },
+    { id: "copyTimes", label: "Copy recorded times" },
+    { id: "forgetTimes", label: "Forget recorded times" },
   ],
   [
     { id: "fullScreen", label: "Full screen", keyName: "F" },

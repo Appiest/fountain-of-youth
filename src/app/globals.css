@@ -6,21 +6,20 @@
   --font-sans: var(--font-murecho), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Every colour comes from the final bottle label. */
 @theme static {
-  --color-water: #3b87bb;
-  --color-water-light: #54bbb7;
-  --color-water-pale: #c2eae1;
-  --color-earth: #683323;
-  --color-earth-deep: #3f1d13;
-  --color-clay: #ab5728;
-  --color-clay-lit: #dd9257;
-  --color-clay-shade: #5a2713;
-  --color-ochre: #e8c67e;
-  --color-paper: #f2e1c5;
-  --color-paper-raised: #faf0dd;
-  --color-paper-sunken: #e6d2b0;
-  --color-night: #1c0d08;
-  --color-night-raised: #2e1810;
+  --color-navy: #052452;
+  --color-navy-deep: #03183a;
+  --color-navy-raised: #0e3470;
+  --color-glaze: #74ebef;
+  --color-glaze-mid: #67d2e8;
+  --color-cream: #f2e8c0;
+  --color-cream-raised: #f9f3dc;
+  --color-cream-sunken: #e5d9ab;
+  --color-gold: #cd7a01;
+  --color-gold-lit: #f79100;
+  --color-ink: #161207;
+  --color-red: #c62e06;
 
   --text-colossal: 440px;
   --text-colossal--line-height: 0.8;
@@ -39,13 +38,15 @@
   --text-fineprint: 20px;
   --text-fineprint--line-height: 1.35;
 
-  --spacing-stage-x: 112px;
-  --spacing-stage-y: 84px;
-  --spacing-band: 24px;
-  --spacing-band-rise: 20px;
+  /* The label has a thin navy frame. The foot of the frame is deeper, because it holds the clock. */
+  --spacing-frame: 20px;
+  --spacing-clock: 48px;
+  --spacing-words-x: 92px;
+  --spacing-words-column: 860px;
+  --spacing-picture-x: 1400px;
 
-  --shadow-lift: 0 1px 2px rgb(28 13 8 / 0.1), 0 10px 28px -8px rgb(28 13 8 / 0.28);
-  --shadow-float: 0 2px 4px rgb(28 13 8 / 0.12), 0 28px 64px -14px rgb(28 13 8 / 0.5);
+  --shadow-lift: 0 1px 2px rgb(3 24 58 / 0.12), 0 10px 28px -8px rgb(3 24 58 / 0.3);
+  --shadow-float: 0 2px 4px rgb(3 24 58 / 0.14), 0 28px 64px -14px rgb(3 24 58 / 0.5);
 
   --ease-drawn: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
@@ -57,8 +58,8 @@
   }
 
   body {
-    background: var(--color-night);
-    color: var(--color-paper);
+    background: var(--color-navy-deep);
+    color: var(--color-cream);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -75,7 +76,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-water);
+    outline: 3px solid var(--color-gold-lit);
     outline-offset: 2px;
   }
 }
@@ -89,133 +90,143 @@
   font-variant-numeric: tabular-nums;
 }
 
-@utility ground-earth {
-  background-color: var(--color-earth);
-  color: var(--color-paper);
-  --ground-accent: var(--color-ochre);
+@utility ground-glaze {
+  background: radial-gradient(120% 95% at 26% 16%, var(--color-glaze), var(--color-glaze-mid));
+  color: var(--color-navy);
 }
 
-@utility ground-night {
-  background-color: var(--color-night);
-  color: var(--color-paper);
-  --ground-accent: var(--color-ochre);
+@utility ground-cream {
+  background-color: var(--color-cream);
+  color: var(--color-navy);
 }
 
-@utility ground-clay {
-  background-color: var(--color-clay);
-  color: var(--color-paper);
-  --ground-accent: var(--color-ochre);
-}
-
-@utility ground-water {
-  background-color: var(--color-water);
-  color: var(--color-paper);
-  --ground-accent: var(--color-water-pale);
-}
-
-@utility ground-teal {
-  background-color: var(--color-water-light);
-  color: var(--color-earth-deep);
-  --ground-accent: var(--color-earth);
-}
-
-@utility ground-aqua {
-  background-color: var(--color-water-pale);
-  color: var(--color-earth-deep);
-  --ground-accent: var(--color-water);
-}
-
-@utility ground-ochre {
-  background-color: var(--color-ochre);
-  color: var(--color-earth-deep);
-  --ground-accent: var(--color-clay);
-}
-
-@utility ground-paper {
-  background-color: var(--color-paper);
-  color: var(--color-earth-deep);
-  --ground-accent: var(--color-clay);
+@utility ground-navy {
+  background-color: var(--color-navy);
+  color: var(--color-cream);
 }
 
 @utility film-grain {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1'/><feComponentTransfer><feFuncR type='linear' slope='2.6' intercept='-0.8'/><feFuncG type='linear' slope='2.6' intercept='-0.8'/><feFuncB type='linear' slope='2.6' intercept='-0.8'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   mix-blend-mode: overlay;
-  opacity: 0.34;
+  opacity: 0.3;
 }
 
 @utility kodachrome {
   filter: saturate(1.32) contrast(1.1) sepia(0.16) brightness(0.98);
 }
 
-@utility hatch {
-  background-image: repeating-linear-gradient(135deg, currentColor 0 3px, transparent 3px 22px);
-}
-
 @layer components {
-  .band-fill {
-    clip-path: inset(0 calc(100% - var(--band-to)) 0 0);
-    animation: band-run var(--band-seconds) linear both;
+  .clock-fill {
+    clip-path: inset(0 calc(100% - var(--clock-to)) 0 0);
+    animation: clock-run var(--clock-seconds) linear both;
+  }
+
+  .marker {
+    background-image: linear-gradient(var(--color-gold-lit), var(--color-gold-lit));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+  }
+
+  .marker-on {
+    background-size: 100% 100%;
   }
 
   .ripple-ring {
-    opacity: 0.22;
+    opacity: 0.2;
     transform-box: fill-box;
     transform-origin: center;
   }
 
+  .grows {
+    transition: font-size 150ms var(--ease-drawn);
+  }
+
+  .enter-fade {
+    animation: fade-in 150ms linear both;
+  }
+
+  /* A new part comes in within 150 ms and moves 16 px at most, so that one change each second stays calm. */
   @media (prefers-reduced-motion: no-preference) {
-    .enter-punch {
-      animation: punch 260ms var(--ease-drawn) both;
+    .enter-part {
+      animation: part-in 150ms var(--ease-drawn) both;
     }
 
-    .enter-rise {
-      animation: rise 420ms var(--ease-drawn) both;
+    .enter-swap {
+      animation: swap-in 150ms var(--ease-drawn) both;
     }
 
     .enter-push {
-      animation: push 7s linear both;
+      animation: push 9s linear both;
+    }
+
+    .marker-on {
+      animation: marker-sweep 380ms var(--ease-ui) both;
     }
 
     .ripple-ring {
       animation: ripple 1500ms var(--ease-drawn) both;
+    }
+
+    .zooms {
+      transition: scale 320ms var(--ease-ui);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .enter-part,
+    .enter-swap {
+      animation: fade-in 150ms linear both;
     }
   }
 
   .print-deck *,
   .still-frame * {
     animation: none !important;
+    transition: none !important;
   }
 }
 
-@keyframes band-run {
+@keyframes clock-run {
   from {
-    clip-path: inset(0 calc(100% - var(--band-from)) 0 0);
+    clip-path: inset(0 calc(100% - var(--clock-from)) 0 0);
   }
 }
 
-@keyframes punch {
-  from {
-    opacity: 0;
-    scale: 1.08;
-  }
-}
-
-@keyframes rise {
+@keyframes part-in {
   from {
     opacity: 0;
-    translate: 0 18px;
+    translate: 0 16px;
+  }
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    scale: 1.03;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
 
 @keyframes push {
   to {
-    scale: 1.05;
+    scale: 1.06;
+  }
+}
+
+@keyframes marker-sweep {
+  from {
+    background-size: 0% 100%;
   }
 }
 
 @keyframes ripple {
   from {
-    opacity: 0.9;
+    opacity: 0.85;
     scale: 0.15;
   }
 }

@@ -1,15 +1,65 @@
-import { slides } from "@/content/beats";
-import type { Beat, Slide } from "@/content/types";
+import { sections, talk } from "@/content/beats";
+import { rehearsedSeconds } from "@/content/pace";
+import type { Fact, Scene } from "@/content/types";
+
+/** One phrase of the talk. `seconds` is its planned length and `time` is the planned second at which it starts. */
+export type Beat = { id: string; phrase: string | null; seconds: number; time: number };
+
+/** A slide is one scene: one layout that stays on the screen while its beats change parts of it. */
+export type Slide = Scene & { sectionId: string; name: string; facts: Fact[] };
 
 export type BeatPosition = { index: number; step: number };
 
 export type BeatEntry = BeatPosition & { beat: Beat; slide: Slide; number: number };
 
+/** A beat of one or two words still needs the time of a short breath. */
+const SHORTEST_BEAT_WORDS = 2.5;
+
+export const slides: Slide[] = sections.flatMap((section) => section.scenes.map((scene) => ({ ...scene, sectionId: section.id, name: section.name, facts: section.facts })));
+
+function silentSeconds(scene: Scene) {
+  return scene.visual.kind === "video" ? scene.visual.video.seconds : 0;
+}
+
+function wordWeight(phrase: string) {
+  return Math.max(SHORTEST_BEAT_WORDS, phrase.trim().split(/\s+/).length);
+}
+
+function sum(numbers: number[]) {
+  return numbers.reduce((total, value) => total + value, 0);
+}
+
+/** Until the team records real times, the spoken seconds of the talk are shared between the beats in proportion to their words. */
+const secondsForEachWord = (() => {
+  const phrases = slides.flatMap((slide) => slide.beats).filter((phrase) => phrase !== null);
+  const spokenSeconds = talk.seconds - sum(slides.map(silentSeconds));
+  return spokenSeconds / sum(phrases.map(wordWeight));
+})();
+
+function plannedSeconds(scene: Scene, phrase: string | null, id: string) {
+  if (phrase === null) return silentSeconds(scene);
+  return rehearsedSeconds[id] ?? wordWeight(phrase) * secondsForEachWord;
+}
+
 export const stepCounts = slides.map((slide) => slide.beats.length);
 
-export const orderedBeats: BeatEntry[] = slides
-  .flatMap((slide, index) => slide.beats.map((beat, step) => ({ beat, slide, index, step })))
-  .map((entry, number) => ({ ...entry, number }));
+function timedEntries() {
+  let time = 0;
+  let number = 0;
+  return slides.flatMap((slide, index) =>
+    slide.beats.map((phrase, step): BeatEntry => {
+      const id = `${slide.id}.${step + 1}`;
+      const beat = { id, phrase, seconds: plannedSeconds(slide, phrase, id), time };
+      time += beat.seconds;
+      number += 1;
+      return { beat, slide, index, step, number: number - 1 };
+    }),
+  );
+}
+
+export const orderedBeats: BeatEntry[] = timedEntries();
+
+export const plannedTalkSeconds = sum(orderedBeats.map(({ beat }) => beat.seconds));
 
 export function entryAt({ index, step }: BeatPosition) {
   return orderedBeats.find((entry) => entry.index === index && entry.step === step) ?? orderedBeats[0];
@@ -17,4 +67,8 @@ export function entryAt({ index, step }: BeatPosition) {
 
 export function entryAfter(entry: BeatEntry) {
   return orderedBeats[entry.number + 1];
+}
+
+export function isLastBeatOfSlide(entry: BeatEntry) {
+  return entry.step === stepCounts[entry.index] - 1;
 }
