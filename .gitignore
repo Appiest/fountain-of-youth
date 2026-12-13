@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+
+# Team working files stay out of the public repository: the brief, references,
+# and notes that link to the team's Figma board and live documents.
+CLAUDE.md
+docs/
+assets/
+references/
