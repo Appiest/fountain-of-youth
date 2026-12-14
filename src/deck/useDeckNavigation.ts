@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import type { BeatPosition } from "./deckOrder";
+import { isTyping } from "./presenterHooks";
 
 /** `started` is true when a forward click started the scene on the screen. Only then does the timer of the scene run. */
 type DeckPosition = BeatPosition & { ready: boolean; started: boolean };
@@ -153,7 +154,7 @@ export function useDeckNavigation(stepCounts: number[], { stride, interceptForwa
 
     function handleKeyDown(event: KeyboardEvent) {
       const action = actions[event.key];
-      if (!action || hasModifier(event) || isInMenu(event.target)) return;
+      if (!action || hasModifier(event) || isInMenu(event.target) || isTyping(event.target)) return;
       if (ACTIVATION_KEYS.has(event.key) && isOnControl(event.target)) return;
       event.preventDefault();
       action(event);

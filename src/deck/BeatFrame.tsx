@@ -14,6 +14,8 @@ type BeatFrameProps = {
   /** The length of the beat in the audience window. The clock runs across the beat in this time. */
   seconds?: number;
   showBeatLabel: boolean;
+  /** True on a review link: the label moves up, clear of the Feedback button in the corner of the window. */
+  beatLabelRaised?: boolean;
   showAssetTags: boolean;
 };
 
@@ -24,7 +26,7 @@ function clockProgress({ beat }: BeatEntry, live: boolean, seconds: number) {
 }
 
 /** The slide has the frame of the label: a thin navy edge, and a deeper foot that holds the clock. */
-export function BeatFrame({ entry, live, seconds = 0, showBeatLabel, showAssetTags }: BeatFrameProps) {
+export function BeatFrame({ entry, live, seconds = 0, showBeatLabel, beatLabelRaised = false, showAssetTags }: BeatFrameProps) {
   const { beat, slide, index, step } = entry;
   const ground = isCoveredByPhoto(slide.visual) ? "navy" : slide.ground;
   return (
@@ -33,7 +35,7 @@ export function BeatFrame({ entry, live, seconds = 0, showBeatLabel, showAssetTa
         <BeatVisual visual={slide.visual} step={step} live={live} />
         {showAssetTags && <AssetTags assets={assetsOf(slide.visual)} />}
         {showBeatLabel && (
-          <p className="pointer-events-none absolute right-8 bottom-5 text-fineprint opacity-70 figures-tabular">
+          <p className={`pointer-events-none absolute right-8 text-fineprint opacity-70 figures-tabular ${beatLabelRaised ? "bottom-28" : "bottom-5"}`}>
             Slide {index + 1}, beat {step + 1}
           </p>
         )}

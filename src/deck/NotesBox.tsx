@@ -3,7 +3,7 @@
 import { Check, DotsThree, X } from "@phosphor-icons/react";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { Fact } from "@/content/types";
-import { menuGroups, type DeckActionId, type DeckActions, type MenuItem } from "./deckActions";
+import { menuGroupsFor, type DeckActionId, type DeckActions, type MenuItem } from "./deckActions";
 import type { BeatEntry } from "./deckOrder";
 
 /** The menu rows that are switches, and whether each one is on. */
@@ -47,7 +47,9 @@ function MenuRow({ item, isOn, onSelect }: { item: MenuItem; isOn: boolean | und
   );
 }
 
-function DeckMenu({ actions, switches, onClose }: { actions: DeckActions; switches: DeckSwitches; onClose: () => void }) {
+type DeckMenuProps = { actions: DeckActions; switches: DeckSwitches; reviewing: boolean; onClose: () => void };
+
+function DeckMenu({ actions, switches, reviewing, onClose }: DeckMenuProps) {
   const menu = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,7 +65,7 @@ function DeckMenu({ actions, switches, onClose }: { actions: DeckActions; switch
       onKeyDown={moveMenuFocus}
       className="absolute bottom-[calc(100%+8px)] left-0 flex w-80 flex-col rounded-[14px] bg-cream-raised p-1.5 shadow-float"
     >
-      {menuGroups.map((group, groupIndex) => (
+      {menuGroupsFor(reviewing).map((group, groupIndex) => (
         <div key={groupIndex} role="group" className="flex flex-col not-first:mt-1.5 not-first:border-t not-first:border-cream-sunken not-first:pt-1.5">
           {group.map((item) => (
             <MenuRow
@@ -108,6 +110,8 @@ type NotesBoxProps = {
   entry: BeatEntry;
   switches: DeckSwitches;
   actions: DeckActions;
+  /** True on a review link, where the menu has the feedback rows. */
+  reviewing: boolean;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
 };
@@ -118,7 +122,7 @@ function scriptLine({ beat, slide }: BeatEntry) {
   return "Nobody speaks.";
 }
 
-export function NotesBox({ open, menuOpen, factsOpen, entry, switches, actions, onToggleMenu, onCloseMenu }: NotesBoxProps) {
+export function NotesBox({ open, menuOpen, factsOpen, entry, switches, actions, reviewing, onToggleMenu, onCloseMenu }: NotesBoxProps) {
   const menuButton = useRef<HTMLButtonElement>(null);
   const menuWasOpen = useRef(false);
 
@@ -156,7 +160,7 @@ export function NotesBox({ open, menuOpen, factsOpen, entry, switches, actions, 
       </div>
       <p className="max-h-[30vh] overflow-y-auto px-3.5 pt-0.5 pb-3 text-base leading-normal">{scriptLine(entry)}</p>
       {factsOpen && <FactList facts={entry.slide.facts} />}
-      {menuOpen && <DeckMenu actions={actions} switches={switches} onClose={onCloseMenu} />}
+      {menuOpen && <DeckMenu actions={actions} switches={switches} reviewing={reviewing} onClose={onCloseMenu} />}
     </aside>
   );
 }

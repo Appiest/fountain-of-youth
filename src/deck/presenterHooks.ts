@@ -12,6 +12,11 @@ export function toggleFullscreen() {
 
 export type KeyBindings = Record<string, () => void>;
 
+/** True while the person types in a text field, where a key is a letter and not a deck command. */
+export function isTyping(target: EventTarget | null) {
+  return target instanceof Element && target.closest("textarea, input, select, [contenteditable]") !== null;
+}
+
 export function useKeyBindings(bindings: KeyBindings) {
   const latest = useRef(bindings);
 
@@ -22,7 +27,7 @@ export function useKeyBindings(bindings: KeyBindings) {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       const action = latest.current[event.key] ?? latest.current[event.key.toLowerCase()];
-      if (!action || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (!action || event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
       event.preventDefault();
       action();
     }

@@ -1,12 +1,14 @@
 "use client";
 
 import { Record as RecordIcon } from "@phosphor-icons/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BeatFrame } from "./BeatFrame";
 import { NotesBox } from "./NotesBox";
-import { openPrintView, openSpeakerView, type DeckActions } from "./deckActions";
+import { openPrintView, openRecentChanges, openSpeakerView, type DeckActions } from "./deckActions";
 import { DeckHoldContext } from "./deckHold";
 import { entryAt, isLastBeatOfSlide, slides, stepCounts, type BeatEntry, type BeatPosition } from "./deckOrder";
+import { FeedbackCard } from "./feedback/FeedbackCard";
+import { useReviewKey } from "./feedback/useReviewKey";
 import { preloadImage, preloadVideo } from "./mediaCache";
 import { toggleFullscreen, useIdleCursor, useKeyBindings, useStageScale } from "./presenterHooks";
 import { useDeckChannel } from "./useDeckChannel";
@@ -80,8 +82,18 @@ function RehearsalStatus({ rehearsal }: { rehearsal: Rehearsal }) {
   );
 }
 
-/** Joins the navigation, the timer of a scene and the rehearsal recorder. */
-function useDeckDrive(timedBeatsOn: boolean) {
+/** The Feedback card of a review link. On the plain link there is no key, so the card never opens. */
+function useFeedbackCard() {
+  const reviewKey = useReviewKey();
+  const reviewing = reviewKey !== "";
+  const [open, setOpen] = useState(false);
+  const show = useCallback(() => setOpen(reviewing), [reviewing]);
+  const hide = useCallback(() => setOpen(false), []);
+  return { reviewKey, reviewing, open, show, hide };
+}
+
+/** Joins the navigation, the timer of a scene and the rehearsal recorder. While `held` is true the timer waits, so the slide stays as it is under a note that somebody writes. */
+function useDeckDrive(timedBeatsOn: boolean, held: boolean) {
   const { rehearsal, secondsOf, toggleRehearsal, markBeatStart, noteForwardClick, copyRecorded, forgetRecorded } = useRecordedPace();
   const stride: Stride = timedBeatsOn && rehearsal === "off" ? "scene" : "beat";
   const onScreen = useRef<BeatEntry | null>(null);
@@ -98,7 +110,7 @@ function useDeckDrive(timedBeatsOn: boolean) {
     markBeatStart();
   }, [entry, markBeatStart]);
 
-  useTimedBeats(ready && started && stride === "scene", entry, seconds, stepWithinSlide);
+  useTimedBeats(ready && started && !held && stride === "scene", entry, seconds, stepWithinSlide);
 
   const startOrStopRehearsal = () => {
     if (rehearsal === "off") goToSlide(0);
@@ -112,7 +124,8 @@ export function Deck() {
   const [beatLabelOn, toggleBeatLabel] = usePersistedFlag("fountain-of-youth:beat-label", true);
   const [assetTagsOn, toggleAssetTags] = usePersistedFlag("fountain-of-youth:asset-tags", true);
   const [timedBeatsOn, toggleTimedBeats] = usePersistedFlag("fountain-of-youth:timed-beats", true);
-  const drive = useDeckDrive(timedBeatsOn);
+  const feedbackCard = useFeedbackCard();
+  const drive = useDeckDrive(timedBeatsOn, feedbackCard.open);
   const { index, step, ready, entry, seconds, rehearsal, next, back, holdAdvance, handlePointerDown, handlePointerUp, handleContextMenu } = drive;
   const { panel, toggleNotes, toggleFacts, toggleMenu, closeMenu, escape } = useNotesPanel();
   const cursorIsIdle = useIdleCursor();
@@ -135,6 +148,8 @@ export function Deck() {
     beatLabel: toggleBeatLabel,
     assetTags: toggleAssetTags,
     print: openPrintView,
+    feedback: feedbackCard.show,
+    recentChanges: openRecentChanges,
     notes: toggleNotes,
   };
 
@@ -148,14 +163,15 @@ export function Deck() {
     a: actions.assetTags,
     t: actions.timedBeats,
     r: actions.rehearse,
-    Escape: escape,
+    c: actions.feedback,
+    Escape: feedbackCard.open ? feedbackCard.hide : escape,
   });
 
   return (
     <DeckHoldContext value={holdAdvance}>
       <main
         aria-roledescription="slide deck"
-        className={`fixed inset-0 flex items-center justify-center overflow-hidden bg-navy-deep touch-pinch-zoom select-none ${cursorIsIdle && !panel.notes ? "cursor-none" : ""}`}
+        className={`fixed inset-0 flex items-center justify-center overflow-hidden bg-navy-deep touch-pinch-zoom select-none ${cursorIsIdle && !panel.notes && !feedbackCard.open ? "cursor-none" : ""}`}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onContextMenu={handleContextMenu}
@@ -163,7 +179,7 @@ export function Deck() {
         <div className="shrink-0" style={{ scale: scale ?? 1, opacity: scale === null || !ready ? 0 : 1 }}>
           {ready && (
             <section key={entry.slide.id} aria-label={`Slide ${index + 1} of ${slides.length}, beat ${step + 1}: ${entry.slide.name}`}>
-              <BeatFrame entry={entry} live seconds={seconds} showBeatLabel={beatLabelOn || panel.notes} showAssetTags={assetTagsOn} />
+              <BeatFrame entry={entry} live seconds={seconds} showBeatLabel={beatLabelOn || panel.notes} beatLabelRaised={feedbackCard.reviewing} showAssetTags={assetTagsOn} />
             </section>
           )}
         </div>
@@ -175,9 +191,11 @@ export function Deck() {
           entry={entry}
           switches={{ timedBeats: timedBeatsOn, rehearse: rehearsal !== "off", beatLabel: beatLabelOn, assetTags: assetTagsOn }}
           actions={actions}
+          reviewing={feedbackCard.reviewing}
           onToggleMenu={toggleMenu}
           onCloseMenu={closeMenu}
         />
+        <FeedbackCard open={feedbackCard.open} entry={entry} reviewKey={feedbackCard.reviewKey} onOpen={feedbackCard.show} onClose={feedbackCard.hide} />
       </main>
     </DeckHoldContext>
   );

@@ -1,0 +1,14 @@
+{
+  "name": "fountain-of-youth-deck-feedback",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://appiest.github.io",
+    // The id of the Claude Code routine that changes the deck, from claude.ai/code/routines.
+    "ROUTINE_ID": "trig_01WWq6CEeiginHX9LXRuD4U1"
+  }
+  // Secrets (npx wrangler@4 secret put NAME): REVIEW_KEY, the ?review= key in the deck link (16 characters or more);
+  // ROUTINE_TOKEN, the routine's API trigger token from claude.ai/code/routines.
+  // Deploy with `npx wrangler@4 deploy`, then put the Worker's address (it ends in /feedback) in src/content/feedback.ts.
+}

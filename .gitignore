@@ -4,6 +4,7 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 .DS_Store
+.wrangler/
 
 # Team working files stay out of the public repository: the brief, references,
 # and notes that link to the team's Figma board and live documents.
