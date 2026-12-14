@@ -1,9 +1,9 @@
 import { feedback } from "@/content/feedback";
 import { stepCounts, type BeatEntry } from "../deckOrder";
 
-function scriptOf({ beat, slide }: BeatEntry) {
+function scriptOf({ beat }: BeatEntry) {
   if (beat.phrase === null) return "Nobody speaks on this beat.";
-  return `${slide.speaker ?? "No speaker yet"}: ${beat.phrase}`;
+  return `${beat.speaker ?? "No speaker yet"}: ${beat.phrase}`;
 }
 
 /** The note with the slide, the beat and the script line it is about, as the relay Worker reads it. */

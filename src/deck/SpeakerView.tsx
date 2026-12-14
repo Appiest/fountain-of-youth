@@ -57,7 +57,7 @@ function paceOf(clock: Clock) {
 const controlClass =
   "flex h-11 items-center gap-2 rounded-xl bg-navy-raised px-4 text-sm font-bold transition-[background-color,scale] duration-150 ease-ui hover:bg-navy active:scale-[0.96]";
 
-/** The script of the section on the screen. Each line is one beat, and the presenter presses → on its first word. A gap divides the scenes. */
+/** The script of the section on the screen. Each line is one beat, and the presenter presses → on its first word. A gap divides the scenes, and a name shows where the speaker changes. */
 function ScriptLines({ current }: { current: BeatEntry }) {
   const currentLine = useRef<HTMLLIElement>(null);
   const sectionBeats = orderedBeats.filter((entry) => entry.slide.sectionId === current.slide.sectionId);
@@ -68,9 +68,10 @@ function ScriptLines({ current }: { current: BeatEntry }) {
 
   return (
     <ol className="flex flex-col gap-3">
-      {sectionBeats.map(({ beat, slide, step, number }) => {
+      {sectionBeats.map(({ beat, step, number }, line) => {
         const isCurrent = number === current.number;
         const startsScene = step === 0;
+        const speakerChanges = startsScene || beat.speaker !== sectionBeats[line - 1].beat.speaker;
         return (
           <li
             key={beat.id}
@@ -80,7 +81,7 @@ function ScriptLines({ current }: { current: BeatEntry }) {
           >
             <span className="pt-1 text-base font-bold text-gold-lit figures-tabular">{clockText(beat.time)}</span>
             <span>
-              {startsScene && slide.speaker && <b className="mr-2 text-glaze">{slide.speaker}</b>}
+              {speakerChanges && beat.speaker && <b className="mr-2 text-glaze">{beat.speaker}</b>}
               {beat.phrase ?? "Nobody speaks."}
             </span>
           </li>
