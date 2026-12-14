@@ -193,7 +193,7 @@ export function NotesBox({
     >
       <div className="flex items-center justify-between gap-2 pt-1.5 pr-1.5 pl-3.5">
         <p className="text-sm font-bold">
-          {entry.slide.speaker ?? entry.slide.name}
+          {entry.beat.speaker ?? entry.slide.name}
         </p>
         <div className="flex gap-0.5">
           <button

@@ -69,10 +69,11 @@ const photos = {
   plant: campaign("plant-growth-closeup", "A plant grows from the bottle while Abuela Lupe and her granddaughter look on"),
 };
 
+/** The three artisans, in the order of the legends: the first stands in the middle of the fan, the second to its left and the third to its right. */
 const artisans: ArtisanCard[] = [
   { studio: campaign("greek-artisan-studio", "The Greek artisan paints olive tiles in her studio"), face: { x: 0.535, y: 0.23 } },
-  { studio: campaign("japanese-artisan-studio", "The Japanese artisan paints waterfall tiles in her studio"), face: { x: 0.54, y: 0.25 } },
   { studio: campaign("spanish-artisan-studio", "The Spanish artisan paints geometric tiles in his studio"), face: { x: 0.515, y: 0.32 } },
+  { studio: campaign("japanese-artisan-studio", "The Japanese artisan paints waterfall tiles in her studio"), face: { x: 0.54, y: 0.25 } },
 ];
 
 const media = {
@@ -101,9 +102,6 @@ const stickerLabels = { front: media.labelGreek, sticker: media.hebeArt, behind:
 
 const closingShot: Frame = { art: products.closing };
 
-/** Alene assigns the lines. Put a team member's name in place of `unassigned.speaker` on a scene. */
-const unassigned = { speaker: null } as const;
-
 const aiPhotoNote = {
   text: "The photos of people are AI-generated campaign stand-ins from the approved image package. Replace them with photos of real LA families before the campaign runs. Their bottles can have imperfect small print; the product shots use the real bottle renders.",
 };
@@ -119,42 +117,42 @@ export const sections: Section[] = [
     scenes: [
       {
         id: "every-culture",
-        ...unassigned,
+        speaker: "Brendan",
         ground: "white",
         beats: ["Every culture has a legend about a Fountain of Youth."],
         visual: { kind: "fountain", photo: fountain },
       },
       {
         id: "legends",
-        ...unassigned,
+        speaker: ["Sara", "Sam", "Alene"],
         ground: "cream",
         beats: ["The Greeks had Hebe.", "Spain had Ponce de León.", "Japan had Yoro Falls."],
         visual: { kind: "legend", legends, surface: stone },
       },
       {
         id: "youth",
-        ...unassigned,
+        speaker: "Christine",
         ground: "white",
         beats: ["But youth isn’t about age. It’s about exciting your inner child."],
         visual: { kind: "photo", frames: [{ art: photos.chalk }] },
       },
       {
         id: "toilet-to-tap",
-        ...unassigned,
+        speaker: "Brendan",
         ground: "white",
         beats: ["So instead of “toilet-to-tap”"],
         visual: { kind: "photo", frames: [{ art: photos.newspaper }] },
       },
       {
         id: "a-story",
-        ...unassigned,
+        speaker: "Brendan",
         ground: "white",
         beats: ["We want to tell a more youthful and playful story."],
         visual: { kind: "photo", frames: [{ art: photos.family }] },
       },
       {
         id: "introducing",
-        ...unassigned,
+        speaker: "Sara",
         ground: "white",
         beats: ["Introducing: Fountain of Youth."],
         visual: { kind: "reveal", backdrop: { art: products.lineup } },
@@ -179,7 +177,7 @@ export const sections: Section[] = [
   {
     id: "social-ad",
     name: "Social ad",
-    scenes: [{ id: "ad", ...unassigned, ground: "white", beats: [null], visual: { kind: "video", video: media.socialAd } }],
+    scenes: [{ id: "ad", speaker: null, ground: "white", beats: [null], visual: { kind: "video", video: media.socialAd } }],
     facts: [
       { text: "The ad is 15 seconds and vertical (9:16), for Instagram Reels and TikTok. It works with the sound off." },
       { text: "The video on this slide is blockout version 12. The final video replaces it." },
@@ -191,17 +189,17 @@ export const sections: Section[] = [
     scenes: [
       {
         id: "vessel",
-        ...unassigned,
+        speaker: "Sam",
         ground: "white",
         beats: ["The water comes in a refillable clay vessel with limited edition artwork from each culture’s legend."],
         visual: {
           kind: "vessel",
-          shots: [{ vessels: [media.vesselGreek] }],
+          shots: [{ vessels: [media.vesselSpanish, media.vesselGreek, media.vesselJapanese] }],
         },
       },
       {
         id: "sticker",
-        ...unassigned,
+        speaker: "Alene",
         ground: "white",
         beats: ["The picture on every label", "is a peelable sticker,", "so kids can draw underneath."],
         visual: {
@@ -229,28 +227,28 @@ export const sections: Section[] = [
     scenes: [
       {
         id: "communities",
-        ...unassigned,
+        speaker: "Brendan",
         ground: "white",
         beats: ["Our campaign is grounded in LA’s communities."],
         visual: { kind: "photo", frames: [{ art: photos.community }] },
       },
       {
         id: "mei",
-        ...unassigned,
+        speaker: "Sara",
         ground: "white",
         beats: ["Mei discovers the brand at our real Fountains of Youth:"],
         visual: { kind: "photo", frames: [{ art: photos.mei }] },
       },
       {
         id: "artisans",
-        ...unassigned,
+        speaker: "Sara",
         ground: "cream",
         beats: ["Built by local artisans representing the cultures the legends are from."],
         visual: { kind: "collage", cards: artisans, surface: stone },
       },
       {
         id: "lupe",
-        ...unassigned,
+        speaker: "Sam",
         ground: "white",
         beats: ["Abuela Lupe discovers the brand when her granddaughter brings home a bottle she decorated at school."],
         visual: { kind: "photo", frames: [{ art: photos.lupe }] },
@@ -270,14 +268,14 @@ export const sections: Section[] = [
     scenes: [
       {
         id: "first-glass",
-        ...unassigned,
+        speaker: "Christine",
         ground: "white",
         beats: ["They take the bottle home, pour the first glass for their family,"],
         visual: { kind: "photo", frames: [{ art: photos.firstPour }] },
       },
       {
         id: "grow",
-        ...unassigned,
+        speaker: "Christine",
         ground: "white",
         beats: ["then plant something in it and watch it grow."],
         visual: { kind: "photo", frames: [{ art: photos.plant }] },
@@ -291,9 +289,9 @@ export const sections: Section[] = [
     scenes: [
       {
         id: "close",
-        ...unassigned,
+        speaker: "Brendan",
         ground: "white",
-        beats: [talk.tagline, null],
+        beats: [`This is ${talk.tagline}`, null],
         visual: { kind: "thanks", backdrop: closingShot, logo },
       },
     ],

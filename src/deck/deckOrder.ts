@@ -1,9 +1,9 @@
 import { sections, talk } from "@/content/beats";
 import { rehearsedSeconds } from "@/content/pace";
-import type { Fact, Scene } from "@/content/types";
+import type { Fact, Scene, TeamMember } from "@/content/types";
 
-/** One phrase of the talk. `seconds` is its planned length and `time` is the planned second at which it starts. */
-export type Beat = { id: string; phrase: string | null; seconds: number; time: number };
+/** One phrase of the talk and the person who says it. `seconds` is its planned length and `time` is the planned second at which it starts. */
+export type Beat = { id: string; phrase: string | null; speaker: TeamMember | null; seconds: number; time: number };
 
 /** A slide is one scene: one layout that stays on the screen while its beats change parts of it. */
 export type Slide = Scene & { sectionId: string; name: string; facts: Fact[] };
@@ -41,6 +41,11 @@ function plannedSeconds(scene: Scene, phrase: string | null, id: string) {
   return rehearsedSeconds[id] ?? wordWeight(phrase) * secondsForEachWord;
 }
 
+function speakerOf(scene: Scene, step: number) {
+  if (scene.beats[step] === null) return null;
+  return Array.isArray(scene.speaker) ? (scene.speaker[step] ?? null) : scene.speaker;
+}
+
 export const stepCounts = slides.map((slide) => slide.beats.length);
 
 function timedEntries() {
@@ -49,7 +54,7 @@ function timedEntries() {
   return slides.flatMap((slide, index) =>
     slide.beats.map((phrase, step): BeatEntry => {
       const id = `${slide.id}.${step + 1}`;
-      const beat = { id, phrase, seconds: plannedSeconds(slide, phrase, id), time };
+      const beat = { id, phrase, speaker: speakerOf(slide, step), seconds: plannedSeconds(slide, phrase, id), time };
       time += beat.seconds;
       number += 1;
       return { beat, slide, index, step, number: number - 1 };

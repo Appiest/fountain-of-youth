@@ -53,7 +53,8 @@ export type VisualOf<Kind extends Visual["kind"]> = Extract<Visual, { kind: Kind
 
 export type Scene = {
   id: string;
-  speaker: TeamMember | null;
+  /** One name when one person says the whole scene. A list with one name for each beat when the speaker changes inside the scene. */
+  speaker: TeamMember | TeamMember[] | null;
   ground: Ground;
   visual: Visual;
   /** The words of each beat, in order. Null when nobody speaks during the beat. */
