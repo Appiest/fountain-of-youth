@@ -17,7 +17,9 @@ function ArtisanPrint({ card, order, onTop }: { card: ArtisanCard; order: number
       <img src={asset(card.studio.src)} alt={card.studio.alt} className="aspect-[16/9] w-full object-cover" />
       {onTop && (
         <figcaption className="absolute -top-9 -left-8 flex items-center gap-2">
-          <MapPin aria-hidden weight="fill" className="size-20 text-gold drop-shadow-float" />
+          <span className="flex size-24 items-center justify-center rounded-full bg-cream-raised shadow-lift">
+            <MapPin aria-hidden weight="fill" className="size-16 text-gold" />
+          </span>
           <span className="bg-cream-raised px-4 py-1.5 font-display text-caption font-bold text-navy shadow-lift">{card.place}</span>
         </figcaption>
       )}
