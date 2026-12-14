@@ -1,58 +1,47 @@
 import type { ComponentType } from "react";
 import type { Asset, Visual, VisualOf } from "@/content/types";
-import { AudienceVisual } from "./AudienceVisual";
-import { HeadlineVisual } from "./HeadlineVisual";
-import { LegendVisual, LegendsVisual } from "./LegendVisual";
-import { MapVisual } from "./MapVisual";
-import { PictureVisual } from "./PictureVisual";
-import { PlantedVisual } from "./PlantedVisual";
+import { FountainVisual } from "./FountainVisual";
+import { LegendVisual } from "./LegendVisual";
+import { CollageVisual } from "./CollageVisual";
+import { PhotoVisual } from "./PhotoVisual";
+import { RevealVisual } from "./RevealVisual";
 import { StickerVisual } from "./StickerVisual";
-import { TitleVisual } from "./TitleVisual";
+import { ThanksVisual } from "./ThanksVisual";
 import { VesselVisual } from "./VesselVisual";
 import { VideoVisual } from "./VideoVisual";
-import { WordsVisual } from "./WordsVisual";
 import type { VisualProps } from "./visualProps";
 
 type Kind = Visual["kind"];
 
 const renderers: { [K in Kind]: ComponentType<VisualProps<VisualOf<K>>> } = {
-  words: WordsVisual,
+  photo: PhotoVisual,
+  fountain: FountainVisual,
   legend: LegendVisual,
-  legends: LegendsVisual,
-  headline: HeadlineVisual,
-  title: TitleVisual,
+  reveal: RevealVisual,
+  thanks: ThanksVisual,
   video: VideoVisual,
   vessel: VesselVisual,
-  planted: PlantedVisual,
-  audience: AudienceVisual,
-  picture: PictureVisual,
-  map: MapVisual,
+  collage: CollageVisual,
   sticker: StickerVisual,
 };
 
+const framesOf = (frames: { art: Asset }[]) => frames.map((frame) => frame.art);
+
 const assetReaders: { [K in Kind]: (visual: VisualOf<K>) => Asset[] } = {
-  words: () => [],
-  legend: (visual) => visual.legends.map((legend) => legend.art),
-  legends: (visual) => visual.legends.map((legend) => legend.art),
-  headline: () => [],
-  title: (visual) => [visual.treatment, visual.vessel],
+  photo: (visual) => framesOf(visual.frames),
+  fountain: (visual) => [visual.photo],
+  legend: (visual) => [visual.surface, ...visual.legends.map((legend) => legend.card)],
+  reveal: (visual) => [visual.backdrop.art],
+  thanks: (visual) => [visual.backdrop.art, visual.logo],
   video: (visual) => [visual.video],
   vessel: (visual) => visual.shots.flatMap((shot) => shot.vessels),
-  planted: (visual) => [visual.vessel, ...visual.shots.flatMap((shot) => (shot.planting ? [shot.planting.art] : []))],
-  audience: (visual) => visual.reaches.flatMap((reach) => [reach.persona.photo, reach.ad]),
-  picture: (visual) => [visual.art],
-  map: () => [],
+  collage: (visual) => [visual.surface, ...visual.cards.map((card) => card.studio)],
   sticker: (visual) => [visual.front, visual.sticker, ...visual.behind, visual.drawing],
 };
 
 export function assetsOf(visual: Visual) {
   const read = assetReaders[visual.kind] as (visual: Visual) => Asset[];
   return [...new Set(read(visual))];
-}
-
-/** A photo fills the whole frame, so the beat label must use light ink on it. */
-export function isCoveredByPhoto(visual: Visual) {
-  return visual.kind === "picture" && visual.art.src !== null;
 }
 
 export function BeatVisual({ visual, step, live }: VisualProps) {

@@ -119,7 +119,7 @@ export function useDeckNavigation(stepCounts: number[], { interceptForward }: Na
 
     function handleKeyDown(event: KeyboardEvent) {
       const action = actions[event.key];
-      if (!action || hasModifier(event) || isInMenu(event.target) || isTyping(event.target)) return;
+      if (!action || event.repeat || hasModifier(event) || isInMenu(event.target) || isTyping(event.target)) return;
       if (ACTIVATION_KEYS.has(event.key) && isOnControl(event.target)) return;
       event.preventDefault();
       action(event);

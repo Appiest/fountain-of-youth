@@ -2,7 +2,6 @@ import { PencilSimpleLine } from "@phosphor-icons/react";
 import { useId } from "react";
 import type { Asset, StickerPose, VisualOf } from "@/content/types";
 import { asset } from "@/lib/asset";
-import { HugeWords } from "../parts/HugeWords";
 import { Medallion, MedallionArt } from "../parts/Medallion";
 import { PictureColumn } from "../parts/PictureColumn";
 import { Reveal } from "../parts/Reveal";
@@ -66,11 +65,10 @@ function PlaceForDrawing({ drawing, isDrawn }: { drawing: Asset; isDrawn: boolea
  */
 export function StickerVisual({ visual, step }: VisualProps<VisualOf<"sticker">>) {
   const { front, sticker, behind, drawing, steps } = visual;
-  const { words, pose, editions } = atStep(steps, step);
+  const { pose, editions } = atStep(steps, step);
   return (
     <>
-      <HugeWords words={words} measure="column" />
-      <PictureColumn>
+      <PictureColumn centered>
         <div className="relative aspect-[990/1402] h-[780px]">
           {behind.map((label, position) => (
             <Reveal key={label.needs} shown={editions > position + 1} className="absolute inset-0">

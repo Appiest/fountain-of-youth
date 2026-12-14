@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { talk } from "@/content/beats";
-import { bodyFace, displayFace, wordmarkFace } from "./fonts";
+import { bodyFace } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${wordmarkFace.variable} ${displayFace.variable} ${bodyFace.variable} h-full`}>
+    <html lang="en" className={`${bodyFace.variable} h-full`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

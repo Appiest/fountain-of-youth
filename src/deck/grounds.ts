@@ -1,7 +1,6 @@
 import type { Ground } from "@/content/types";
 
 export const groundClass: Record<Ground, string> = {
-  glaze: "ground-glaze",
+  white: "ground-white",
   cream: "ground-cream",
-  navy: "ground-navy",
 };

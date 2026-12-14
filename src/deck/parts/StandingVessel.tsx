@@ -8,7 +8,7 @@ export function ContactShadow() {
 /** A cut-out bottle render that stands on the ground of the slide. Every view has the same outline, so views lie on each other exactly. */
 export function StandingVessel({ art, className = "" }: { art: Asset; className?: string }) {
   return (
-    <div className={`relative aspect-[248/796] ${className}`}>
+    <div className={`relative aspect-[312/1048] ${className}`}>
       <ContactShadow />
       {art.src && <img src={asset(art.src)} alt={art.alt} className="relative h-full w-full" />}
     </div>

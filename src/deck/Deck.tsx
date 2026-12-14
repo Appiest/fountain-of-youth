@@ -4,6 +4,7 @@ import { Record as RecordIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BeatFrame } from "./BeatFrame";
 import { NotesBox } from "./NotesBox";
+import { SlideCrossfade } from "./SlideCrossfade";
 import { openPrintView, openRecentChanges, openSpeakerView, type DeckActions } from "./deckActions";
 import { DeckHoldContext } from "./deckHold";
 import { entryAt, slides, stepCounts, type BeatEntry, type BeatPosition } from "./deckOrder";
@@ -108,11 +109,11 @@ function useDeckDrive() {
 }
 
 export function Deck() {
-  const [beatLabelOn, toggleBeatLabel] = usePersistedFlag("fountain-of-youth:beat-label", true);
-  const [assetTagsOn, toggleAssetTags] = usePersistedFlag("fountain-of-youth:asset-tags", true);
+  const [beatLabelOn, toggleBeatLabel] = usePersistedFlag("fountain-of-youth:beat-label-v2", false);
+  const [assetTagsOn, toggleAssetTags] = usePersistedFlag("fountain-of-youth:asset-tags-v2", false);
   const feedbackCard = useFeedbackCard();
   const drive = useDeckDrive();
-  const { index, step, ready, entry, seconds, rehearsal, next, back, holdAdvance, handlePointerDown, handlePointerUp, handleContextMenu } = drive;
+  const { index, step, ready, entry, rehearsal, next, back, holdAdvance, handlePointerDown, handlePointerUp, handleContextMenu } = drive;
   const { panel, toggleNotes, toggleFacts, toggleMenu, closeMenu, escape } = useNotesPanel();
   const cursorIsIdle = useIdleCursor();
   const scale = useStageScale();
@@ -162,9 +163,14 @@ export function Deck() {
       >
         <div className="shrink-0" style={{ scale: scale ?? 1, opacity: scale === null || !ready ? 0 : 1 }}>
           {ready && (
-            <section key={entry.slide.id} aria-label={`Slide ${index + 1} of ${slides.length}, beat ${step + 1}: ${entry.slide.name}`}>
-              <BeatFrame entry={entry} live seconds={seconds} showBeatLabel={beatLabelOn || panel.notes} beatLabelRaised={feedbackCard.reviewing} showAssetTags={assetTagsOn} />
-            </section>
+            <SlideCrossfade
+              entry={entry}
+              render={(shown) => (
+                <section aria-label={`Slide ${shown.index + 1} of ${slides.length}, beat ${shown.step + 1}: ${shown.slide.name}`}>
+                  <BeatFrame entry={shown} live showBeatLabel={beatLabelOn} beatLabelRaised={feedbackCard.reviewing} showAssetTags={assetTagsOn} />
+                </section>
+              )}
+            />
           )}
         </div>
         <RehearsalStatus rehearsal={rehearsal} />

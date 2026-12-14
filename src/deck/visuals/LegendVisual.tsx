@@ -1,40 +1,21 @@
-import type { VisualOf } from "@/content/types";
-import { HugeWords } from "../parts/HugeWords";
-import { Medallion, MedallionArt } from "../parts/Medallion";
-import { PictureColumn } from "../parts/PictureColumn";
-import { Reveal } from "../parts/Reveal";
-import { atStep } from "../parts/steps";
+import type { Legend, VisualOf } from "@/content/types";
+import { asset } from "@/lib/asset";
 import type { VisualProps } from "./visualProps";
 
-/** One medallion stays in its position. Each beat puts the next legend into it. */
-export function LegendVisual({ visual, step }: VisualProps<VisualOf<"legend">>) {
-  const shown = visual.legends.slice(0, step + 1);
-  return (
-    <>
-      <HugeWords words={atStep(visual.legends, step).name} measure="column" />
-      <PictureColumn>
-        <Medallion className="h-[900px]">
-          {shown.map((legend) => (
-            <MedallionArt key={legend.name} art={legend.art} />
-          ))}
-        </Medallion>
-      </PictureColumn>
-    </>
-  );
+/** Where each postcard lands on the pile, in the order they arrive. Each keeps its own orientation, so only one side is set. */
+const landing = ["left-[640px] top-[130px] h-[820px] -rotate-4", "left-[500px] top-[200px] w-[920px] rotate-3", "left-[700px] top-[120px] h-[840px] -rotate-1"];
+
+function Postcard({ legend, order }: { legend: Legend; order: number }) {
+  if (!legend.card.src) return null;
+  return <img src={asset(legend.card.src)} alt={legend.card.alt} className={`postcard-in absolute drop-shadow-float ${landing[order] ?? landing[0]}`} />;
 }
 
-/** A row of medallions. `counts` gives the number of medallions on the screen at each beat. */
-export function LegendsVisual({ visual, step }: VisualProps<VisualOf<"legends">>) {
-  const count = atStep(visual.counts, step);
+/** On each beat the postcard of one more legend slides in and lands on top of the pile, on terracotta clay. The postcards' own titles name them. */
+export function LegendVisual({ visual, step }: VisualProps<VisualOf<"legend">>) {
   return (
-    <div className="absolute inset-0 flex items-center justify-center gap-[72px]">
-      {visual.legends.map((legend, position) => (
-        <Reveal key={legend.name} shown={position < count}>
-          <Medallion className="h-[720px]">
-            <MedallionArt art={legend.art} />
-          </Medallion>
-        </Reveal>
-      ))}
-    </div>
+    <>
+      {visual.surface.src && <img src={asset(visual.surface.src)} alt="" className="absolute inset-0 h-full w-full" />}
+      {visual.legends.map((legend, order) => order <= step && <Postcard key={legend.country} legend={legend} order={order} />)}
+    </>
   );
 }

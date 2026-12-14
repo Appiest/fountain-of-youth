@@ -1,25 +1,29 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-wordmark: var(--font-marcellus-sc), "Times New Roman", serif;
-  --font-display: var(--font-geologica), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-murecho), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-murecho), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Every colour comes from the final bottle label. */
+/*
+ * The brand palette, sampled from the swatches in the approved package. The token names come from the first label palette and every component uses them:
+ * navy is the deep rust of the frame and the ink, glaze is seafoam, glaze-mid is turquoise, cream is the paper,
+ * cream-sunken and gold-lit are ochre, gold is burnt orange, and blue is the swatch blue.
+ */
 @theme static {
-  --color-navy: #052452;
-  --color-navy-deep: #03183a;
-  --color-navy-raised: #0e3470;
-  --color-glaze: #74ebef;
-  --color-glaze-mid: #67d2e8;
-  --color-cream: #f2e8c0;
-  --color-cream-raised: #f9f3dc;
-  --color-cream-sunken: #e5d9ab;
-  --color-gold: #cd7a01;
-  --color-gold-lit: #f79100;
-  --color-ink: #161207;
-  --color-red: #c62e06;
+  --color-navy: #712f1f;
+  --color-navy-deep: #4e2015;
+  --color-navy-raised: #87402c;
+  --color-glaze: #b8eae0;
+  --color-glaze-mid: #00beb9;
+  --color-cream: #f6e0c1;
+  --color-cream-raised: #fbf0de;
+  --color-cream-sunken: #efc470;
+  --color-gold: #b95114;
+  --color-gold-lit: #efc470;
+  --color-ink: #3a1a10;
+  --color-red: #b95114;
+  --color-blue: #0088c0;
 
   --text-colossal: 440px;
   --text-colossal--line-height: 0.8;
@@ -29,6 +33,8 @@
   --text-display--line-height: 0.92;
   --text-headline: 104px;
   --text-headline--line-height: 1;
+  --text-statement: 76px;
+  --text-statement--line-height: 1.08;
   --text-title: 60px;
   --text-title--line-height: 1.08;
   --text-body: 36px;
@@ -38,9 +44,6 @@
   --text-fineprint: 20px;
   --text-fineprint--line-height: 1.35;
 
-  /* The label has a thin navy frame. The foot of the frame is deeper, because it holds the clock. */
-  --spacing-frame: 20px;
-  --spacing-clock: 48px;
   --spacing-words-x: 92px;
   --spacing-words-column: 860px;
   --spacing-words-beside-vessel: 1100px;
@@ -48,6 +51,8 @@
 
   --shadow-lift: 0 1px 2px rgb(3 24 58 / 0.12), 0 10px 28px -8px rgb(3 24 58 / 0.3);
   --shadow-float: 0 2px 4px rgb(3 24 58 / 0.14), 0 28px 64px -14px rgb(3 24 58 / 0.5);
+  /* For cut-outs with transparent edges, such as the postcards: the shadow follows the outline, not the box. */
+  --drop-shadow-float: 0 22px 34px rgb(58 26 16 / 0.32);
 
   --ease-drawn: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
@@ -91,53 +96,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-@utility ground-glaze {
-  background: radial-gradient(120% 95% at 26% 16%, var(--color-glaze), var(--color-glaze-mid));
-  color: var(--color-navy);
-}
-
 @utility ground-cream {
   background-color: var(--color-cream);
   color: var(--color-navy);
 }
 
-@utility ground-navy {
-  background-color: var(--color-navy);
-  color: var(--color-cream);
-}
-
-@utility film-grain {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1'/><feComponentTransfer><feFuncR type='linear' slope='2.6' intercept='-0.8'/><feFuncG type='linear' slope='2.6' intercept='-0.8'/><feFuncB type='linear' slope='2.6' intercept='-0.8'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  mix-blend-mode: overlay;
-  opacity: 0.3;
+@utility ground-white {
+  background-color: white;
+  color: var(--color-navy);
 }
 
 @layer components {
-  .clock-fill {
-    clip-path: inset(0 calc(100% - var(--clock-to)) 0 0);
-    animation: clock-run var(--clock-seconds) linear both;
-  }
-
-  .marker {
-    background-image: linear-gradient(var(--color-gold-lit), var(--color-gold-lit));
-    background-repeat: no-repeat;
-    background-size: 0% 100%;
-  }
-
-  .marker-on {
-    background-size: 100% 100%;
-  }
-
-  .ripple-ring {
-    opacity: 0.2;
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
-  .grows {
-    transition: font-size 150ms var(--ease-drawn);
-  }
-
   /* The oval of the label picture, as a share of the label: measured on the final labels (990 by 1402 px). */
   .sticker-place {
     position: absolute;
@@ -176,6 +145,11 @@
     animation: fade-in 150ms linear both;
   }
 
+  /* The next slide fades in over the one before, so no empty ground shows between them. */
+  .slide-in {
+    animation: fade-in 280ms var(--ease-ui) both;
+  }
+
   /* A new part comes in within 150 ms and moves 16 px at most, so that one change each second stays calm. */
   @media (prefers-reduced-motion: no-preference) {
     .enter-part {
@@ -186,17 +160,29 @@
       animation: swap-in 150ms var(--ease-drawn) both;
     }
 
-    .marker-on {
-      animation: marker-sweep 380ms var(--ease-ui) both;
-    }
-
-    .ripple-ring {
-      animation: ripple 1500ms var(--ease-drawn) both;
-    }
-
     .zooms {
       transition: scale 320ms var(--ease-ui);
     }
+
+    /* A postcard slides in from the right, turning as it lands on the pile. */
+    .postcard-in {
+      animation: postcard-in 700ms var(--ease-drawn) both;
+    }
+
+    /* Drops slide down each stream and up the jet. Only the strip moves, so the graphics card does the work. */
+    .water-fall {
+      animation: water-fall 230ms linear infinite;
+    }
+
+    .water-rise {
+      animation: water-rise 200ms linear infinite;
+    }
+
+    /* The one camera move of the deck: gently in on the bottles, once, then still. */
+    .push-in {
+      animation: push-in 2200ms var(--ease-ui) both;
+    }
+
 
     .sticker {
       transition:
@@ -205,7 +191,15 @@
     }
   }
 
+  /* A strip of drops, one period taller than its stream, so that sliding it by one period loops without a seam. */
+  .water-fall,
+  .water-rise {
+    height: calc(100% + 72px);
+    background-image: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.9) 0 16px, transparent 16px 72px);
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .postcard-in,
     .enter-part,
     .enter-swap {
       animation: fade-in 150ms linear both;
@@ -216,12 +210,6 @@
   .still-frame * {
     animation: none !important;
     transition: none !important;
-  }
-}
-
-@keyframes clock-run {
-  from {
-    clip-path: inset(0 calc(100% - var(--clock-from)) 0 0);
   }
 }
 
@@ -245,16 +233,32 @@
   }
 }
 
-@keyframes marker-sweep {
+@keyframes postcard-in {
   from {
-    background-size: 0% 100%;
+    opacity: 0;
+    translate: 1200px 0;
+    rotate: 14deg;
   }
 }
 
-@keyframes ripple {
+@keyframes water-fall {
   from {
-    opacity: 0.85;
-    scale: 0.15;
+    translate: 0 -72px;
+  }
+}
+
+@keyframes water-rise {
+  to {
+    translate: 0 -72px;
+  }
+}
+
+@keyframes push-in {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.1;
   }
 }
 
