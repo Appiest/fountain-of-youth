@@ -56,7 +56,6 @@ const fountain = { ...delivered("/media/fountain-greek.webp", "A Greek marble fo
 const products = {
   lineup: approved("products/courtyard-lineup", "The three bottles stand side by side on a stone ledge in a sunny courtyard"),
   closing: approved("products/closing-product", "The three bottles stand by a glass of water on a stone ledge in warm light"),
-  windowsill: approved("products/windowsill-vase", "The Japanese bottle holds a plant cutting on a sunlit windowsill"),
 };
 
 const photos = {
@@ -66,15 +65,14 @@ const photos = {
   community: campaign("la-artisan-community", "The three artisans smile at the camera in front of a collage of Los Angeles"),
   mei: campaign("mei-discovers-fountain", "Mei photographs a tiled fountain in Little Tokyo, her bottle in her other hand"),
   lupe: campaign("lupe-homecoming", "Abuela Lupe, delighted, as her granddaughter shows her the bottle she decorated at school"),
-  classroom: campaign("classroom-drawing", "Children draw on the bottles at a classroom table"),
   firstPour: campaign("family-first-pour", "Abuela Lupe pours the first glass from the bottle for her granddaughter"),
   plant: campaign("plant-growth-closeup", "A plant grows from the bottle while Abuela Lupe and her granddaughter look on"),
 };
 
 const artisans: ArtisanCard[] = [
-  { studio: campaign("greek-artisan-studio", "The Greek artisan paints olive tiles in her studio"), place: "St. Sophia" },
-  { studio: campaign("japanese-artisan-studio", "The Japanese artisan paints waterfall tiles in her studio"), place: "Little Tokyo" },
-  { studio: campaign("spanish-artisan-studio", "The Spanish artisan paints geometric tiles in his studio"), place: "Boyle Heights" },
+  { studio: campaign("greek-artisan-studio", "The Greek artisan paints olive tiles in her studio"), face: { x: 0.535, y: 0.23 } },
+  { studio: campaign("japanese-artisan-studio", "The Japanese artisan paints waterfall tiles in her studio"), face: { x: 0.54, y: 0.25 } },
+  { studio: campaign("spanish-artisan-studio", "The Spanish artisan paints geometric tiles in his studio"), face: { x: 0.515, y: 0.32 } },
 ];
 
 const media = {
@@ -217,13 +215,6 @@ export const sections: Section[] = [
           ],
         },
       },
-      {
-        id: "reuse",
-        ...unassigned,
-        ground: "white",
-        beats: ["Reuse the bottle as a jug, vase, decoration, and more."],
-        visual: { kind: "photo", frames: [{ art: products.windowsill }] },
-      },
     ],
     facts: [
       { text: "The vessel is refillable earthenware. After the water is gone, it is a jug, a vase or a planter." },
@@ -264,19 +255,12 @@ export const sections: Section[] = [
         beats: ["Abuela Lupe discovers the brand when her granddaughter brings home a bottle she decorated at school."],
         visual: { kind: "photo", frames: [{ art: photos.lupe }] },
       },
-      {
-        id: "students",
-        ...unassigned,
-        ground: "white",
-        beats: ["Students had drawn what joy looked like in their cultures."],
-        visual: { kind: "photo", frames: [{ art: photos.classroom }] },
-      },
     ],
     facts: [
       { text: "Mei and Abuela Lupe are our two audiences. Mei finds the brand at a Fountain of Youth; Abuela Lupe finds it through her granddaughter’s school." },
       { text: "Each Fountain of Youth pours purified reclaimed water, and anyone with a vessel refills for free. The communities named on the slides are candidates and are not contacted yet." },
       { text: "The vessels go to LAUSD classrooms as an arts project in spring 2027. LAUSD is not contacted yet." },
-      { text: "The three artisans are recurring fictional campaign characters, not commissioned partners. Their pins name the proposed communities: St. Sophia is a named venue; Little Tokyo and Boyle Heights are neighbourhoods, with no sites chosen yet." },
+      { text: "The three artisans are recurring fictional campaign characters, not commissioned partners. The proposed communities are St. Sophia, a named venue, and Little Tokyo and Boyle Heights, neighbourhoods with no sites chosen yet." },
       aiPhotoNote,
     ],
   },

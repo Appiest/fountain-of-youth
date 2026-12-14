@@ -28,8 +28,8 @@ export type StickerStep = { pose: StickerPose; editions: number };
 /** A legend of the fountain of youth: its approved postcard, and the country it comes from. */
 export type Legend = { card: Asset; country: string };
 
-/** An artisan of the map scene: their studio photo, pinned with the neighbourhood of their community. */
-export type ArtisanCard = { studio: Asset; place: string };
+/** An artisan's studio photo, and where their face is in it, as fractions of its width and height. The face sets the crop of the upright phone screen. */
+export type ArtisanCard = { studio: Asset; face: { x: number; y: number } };
 
 /** A photo on a slide. `name` and `place` caption it; `focus` is the CSS object-position that keeps its subject in frame. */
 export type Frame = { art: Asset; name?: string; place?: string; focus?: string };

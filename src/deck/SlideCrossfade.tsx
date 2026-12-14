@@ -27,7 +27,8 @@ function usePicturesReady(box: RefObject<HTMLDivElement | null>, key: string) {
 /**
  * When the slide changes, the new slide fades in over the old one, which stays in place until the fade ends.
  * The fade starts once the new slide's pictures are ready, so the screen never shows an empty ground between two slides.
- * Both layers are keyed by slide, so the old one is not redrawn.
+ * Until then the new slide's own animations are held, so they play where they can be seen.
+ * Both layers are keyed by slide, so the old one is not redrawn. Each is its own stack, so nothing raised inside the old slide shows through the new one.
  */
 export function SlideCrossfade({ entry, render }: { entry: BeatEntry; render: (shown: BeatEntry) => ReactNode }) {
   const [shown, setShown] = useState(entry);
@@ -41,17 +42,17 @@ export function SlideCrossfade({ entry, render }: { entry: BeatEntry; render: (s
   const endFade = (event: AnimationEvent) => {
     if (event.target === event.currentTarget) setLeaving(null);
   };
-  const fade = leaving ? (picturesReady ? "slide-in" : "opacity-0") : "";
+  const fade = leaving ? (picturesReady ? "slide-in" : "slide-waiting opacity-0") : "";
   const layers = leaving && leaving.slide.id !== entry.slide.id ? [leaving, entry] : [entry];
   return (
     <div className="relative">
       {layers.map((layer) =>
         layer === entry ? (
-          <div key={layer.slide.id} ref={incoming} className={`relative ${fade}`} onAnimationEnd={endFade}>
+          <div key={layer.slide.id} ref={incoming} className={`relative isolate ${fade}`} onAnimationEnd={endFade}>
             {render(layer)}
           </div>
         ) : (
-          <div key={layer.slide.id} aria-hidden inert className="absolute inset-0">
+          <div key={layer.slide.id} aria-hidden inert className="absolute inset-0 isolate">
             {render(layer)}
           </div>
         ),

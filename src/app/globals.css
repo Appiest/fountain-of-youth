@@ -24,6 +24,9 @@
   --color-ink: #3a1a10;
   --color-red: #b95114;
   --color-blue: #0088c0;
+  /* The artisans' slide shows their photos in an iPhone camera: its black body and the camera's yellow. */
+  --color-phone: #121110;
+  --color-camera: #ffd60a;
 
   --text-colossal: 440px;
   --text-colossal--line-height: 0.8;
@@ -56,6 +59,8 @@
 
   --ease-drawn: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+  /* Overshoots a little and settles back, for things that pop into place. */
+  --ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 @layer base {
@@ -150,6 +155,11 @@
     animation: fade-in 280ms var(--ease-ui) both;
   }
 
+  /* While the next slide waits, hidden, for its pictures, its animations wait too. */
+  .slide-waiting * {
+    animation-play-state: paused;
+  }
+
   /* A new part comes in within 150 ms and moves 16 px at most, so that one change each second stays calm. */
   @media (prefers-reduced-motion: no-preference) {
     .enter-part {
@@ -167,6 +177,11 @@
     /* A postcard slides in from the right, turning as it lands on the pile. */
     .postcard-in {
       animation: postcard-in 700ms var(--ease-drawn) both;
+    }
+
+    /* An artisan's phone pops up from below the screen and settles into the fan with a small bounce. It moves by transform, which the fan's translate and rotate leave free. */
+    .phone-in {
+      animation: phone-in 620ms var(--ease-pop) both;
     }
 
     /* Drops slide down each stream and up the jet. Only the strip moves, so the graphics card does the work. */
@@ -200,6 +215,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .postcard-in,
+    .phone-in,
     .enter-part,
     .enter-swap {
       animation: fade-in 150ms linear both;
@@ -238,6 +254,12 @@
     opacity: 0;
     translate: 1200px 0;
     rotate: 14deg;
+  }
+}
+
+@keyframes phone-in {
+  from {
+    transform: translateY(1000px);
   }
 }
 
