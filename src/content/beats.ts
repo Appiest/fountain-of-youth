@@ -1,4 +1,4 @@
-import type { Asset, Legend, MapPin, Scene, Section, TeamMember, VideoAsset } from "./types";
+import type { Asset, Legend, MapPin, Planting, Reach, Section, TeamMember, VideoAsset } from "./types";
 
 /** The speaker says the tagline in two beats, so it is kept as its two halves. */
 const taglineHalves = ["Youth: poured by", "the ones who love you."] as const;
@@ -16,8 +16,7 @@ export const team: TeamMember[] = ["Alene", "Christine", "Sara", "Sam", "Brendan
 
 /**
  * Every image and video of the deck is listed here.
- * When a file arrives, put it in public/media and set `src` to its path, for example "/media/hebe.png".
- * Remove `standIn` when the file at `src` is the final one.
+ * When a file arrives, put it in public/media and replace `awaited(...)` or `standIn(...)` with `delivered("/media/<file>", ...)`.
  */
 function awaited(needs: string, from: TeamMember, alt: string): Asset {
   return { src: null, needs, from, alt };
@@ -27,17 +26,14 @@ function standIn(src: string, needs: string, from: TeamMember, alt: string): Ass
   return { src, needs, from, alt, standIn: true };
 }
 
+function delivered(src: string, needs: string, from: TeamMember, alt: string): Asset {
+  return { src, needs, from, alt };
+}
+
 const media = {
-  hebeArt: standIn("/media/label-greek-oval.webp", "Greek label art at full size, no text", "Sara", "Hebe pours water from a jug for an old man, in the style of a Greek vase painting"),
-  ponceArt: standIn("/media/label-spanish-oval.webp", "Spanish label art at full size, no text", "Sara", "A figure in a red boat fills a bowl at a fountain in a hollow tree, in the style of Remedios Varo"),
-  yoroArt: standIn("/media/label-japanese-oval.webp", "Japanese label art at full size, no text", "Sara", "A son pours water for his father below Yoro Falls, in the style of a Hokusai woodblock print"),
-  laPhoto: {
-    src: "/media/la-hollywood-hills.jpg",
-    needs: "Photo of Los Angeles",
-    from: "Brendan",
-    alt: "Houses on the Hollywood Hills under a clear blue sky, with the Hollywood Sign",
-    credit: "Photo: Mundanemetal, CC BY-SA 4.0",
-  } satisfies Asset,
+  hebeArt: delivered("/media/label-greek-oval.webp", "Greek label art", "Sara", "Hebe pours water from a jug for an old man, in the style of a Greek vase painting"),
+  ponceArt: delivered("/media/label-spanish-oval.webp", "Spanish label art", "Sara", "A figure in a red boat fills a bowl at a fountain in a hollow tree, in the style of Remedios Varo"),
+  yoroArt: delivered("/media/label-japanese-oval.webp", "Japanese label art", "Sara", "A son pours water for his father below Yoro Falls, in the style of a Hokusai woodblock print"),
   titleTreatment: awaited("Title treatment", "Christine", "The Fountain of Youth title treatment"),
   socialAd: {
     src: "/media/social-ad-blockout-v12.mp4",
@@ -50,18 +46,18 @@ const media = {
   } satisfies VideoAsset,
   vesselPlain: standIn("/media/vessel-plain.webp", "Final bottle render, no label", "Sam", "The clay vessel with no label"),
   vesselGreek: standIn("/media/vessel-greek-front.webp", "Final bottle render, Greek label", "Sam", "The clay vessel with the Greek label"),
-  vesselGreekTurned: standIn("/media/vessel-greek-turned.webp", "Final bottle render, turned", "Sam", "The clay vessel, turned a little to the left"),
-  vesselGreekSide: standIn("/media/vessel-greek-side.webp", "Final bottle render, side", "Sam", "The clay vessel from the side"),
-  vesselSpanish: standIn("/media/vessel-spanish-front.webp", "Final bottle render, Spanish label", "Sam", "The clay vessel with the Spanish label"),
-  vesselJapanese: standIn("/media/vessel-japanese-front.webp", "Final bottle render, Japanese label", "Sam", "The clay vessel with the Japanese label"),
+  flowers: delivered("/media/plant-flowers.webp", "Flowers for the bottle as a vase", "Brendan", "Yellow flowers stand in the clay vessel"),
+  youngPlant: delivered("/media/plant-young.webp", "A young plant for the bottle as a planter", "Brendan", "A young plant grows in the clay vessel"),
+  grownPlant: delivered("/media/plant-grown.webp", "A grown plant for the bottle as a planter", "Brendan", "A tall, full plant grows in the clay vessel"),
   jordanPhoto: awaited("Photo of Jordan", "Alene", "Jordan, 26, from Silver Lake"),
   magazineSpread: awaited("Print ad as an LA Magazine spread", "Sara", "The print ad across two pages of LA Magazine"),
   mariaPhoto: awaited("Photo of Maria", "Alene", "Maria, 45, from Boyle Heights"),
-  busShelter: awaited("Spanish print ad on a Metro bus shelter, 3000 px wide", "Sara", "The print ad in Spanish on a Metro bus shelter"),
-  kidPainting: awaited("A kid painting a clay vessel", "Brendan", "A child paints a clay vessel at school"),
-  fountainRender: awaited("Fountain installation render", "Brendan", "A handmade Fountain of Youth in an LA neighborhood"),
-  refillCrowd: awaited("People refilling vessels at the fountain", "Brendan", "People refill their clay vessels at the fountain"),
-  passItOn: awaited("A child hands a painted vessel to a grandparent", "Brendan", "A child gives a painted clay vessel to a grandparent"),
+  busShelter: awaited("Spanish print ad on a Metro bus shelter", "Sara", "The print ad in Spanish on a Metro bus shelter"),
+  fountainRender: awaited("Picture of a handmade fountain", "Brendan", "A handmade Fountain of Youth in an LA neighborhood"),
+  labelGreek: delivered("/media/label-greek.webp", "Greek label", "Sara", "The Greek edition label: Hebe pours water for an old man, in a cream oval on turquoise glaze"),
+  labelSpanish: delivered("/media/label-spanish.webp", "Spanish label", "Sara", "The Spanish edition label"),
+  labelJapanese: delivered("/media/label-japanese.webp", "Japanese label", "Sara", "The Japanese edition label"),
+  kidDrawing: awaited("A real drawing by a child, for the oval of the label", "Brendan", "A child’s drawing in the oval of the label"),
 };
 
 const legends: Legend[] = [
@@ -70,86 +66,44 @@ const legends: Legend[] = [
   { name: "Yoro Falls", art: media.yoroArt },
 ];
 
+/** The three communities are candidates for the first fountains. The speaker names none of them, so all three labels are large from the start. */
 const fountainPins: MapPin[] = [
-  { name: "Leimert Park", lon: -118.33149, lat: 34.00393, grows: 0, labelSide: "right" },
-  { name: "Venice", lon: -118.46877, lat: 33.97996, grows: 1, labelSide: "right" },
-  { name: "St. Sophia", lon: -118.29959, lat: 34.04577, grows: null, labelSide: "above" },
-  { name: "Little Tokyo", lon: -118.23988, lat: 34.04905, grows: null, labelSide: "above" },
-  { name: "Boyle Heights", lon: -118.21908, lat: 34.04748, grows: null, labelSide: "below" },
+  { name: "St. Sophia", lon: -118.29959, lat: 34.04577, grows: 0, labelSide: "left" },
+  { name: "Little Tokyo", lon: -118.23988, lat: 34.04905, grows: 0, labelSide: "above" },
+  { name: "Boyle Heights", lon: -118.21908, lat: 34.04748, grows: 0, labelSide: "below" },
 ];
 
-const [, , stSophia, littleTokyo, boyleHeights] = fountainPins;
-
-const communityPins: MapPin[] = [
-  { ...stSophia, grows: 0, labelSide: "left" },
-  { ...littleTokyo, grows: 0 },
-  { ...boyleHeights, grows: 0 },
+const reaches: Reach[] = [
+  {
+    persona: { name: "Jordan", age: 26, home: "Silver Lake", photo: media.jordanPhoto },
+    places: ["TikTok", "Instagram", "LA Magazine"],
+    ad: media.magazineSpread,
+  },
+  {
+    persona: { name: "Maria", age: 45, home: "Boyle Heights", photo: media.mariaPhoto },
+    places: ["Metro bus shelters", "Ads in Spanish", "Her kids’ school"],
+    ad: media.busShelter,
+  },
 ];
+
+const bouquet: Planting = { art: media.flowers, height: 0.6, sunk: 0.2 };
+const youngPlant: Planting = { art: media.youngPlant, height: 0.3, sunk: 0.08 };
+const grownPlant: Planting = { art: media.grownPlant, height: 0.5, sunk: 0.05 };
+
+/** The label in front has the sticker. Its oval picture is the sticker that comes off. */
+const stickerLabels = { front: media.labelGreek, sticker: media.hebeArt, behind: [media.labelSpanish, media.labelJapanese] };
 
 /** Alene assigns the lines. Put a team member's name in place of `unassigned.speaker` on a scene. */
 const unassigned = { speaker: null } as const;
 
-/** The guerrilla line is not final. Change GUERRILLA_LINE to switch between the two drafts. */
-const guerrillaDrafts: Record<"popUp" | "coCreated", Scene[]> = {
-  popUp: [
-    {
-      id: "real",
-      ...unassigned,
-      ground: "navy",
-      beats: ["Then we build", "the real thing:", "a Fountain of Youth", "that pops up across LA,"],
-      visual: { kind: "picture", art: media.fountainRender, standInWords: ["We build", "the real thing", talk.title, "across LA"] },
-    },
-    { id: "map", ...unassigned, ground: "glaze", beats: ["from Leimert Park", "to Venice."], visual: { kind: "map", pins: fountainPins } },
-    {
-      id: "refill-forever",
-      ...unassigned,
-      ground: "cream",
-      beats: ["Taste it free,", "refill forever."],
-      visual: { kind: "picture", art: media.refillCrowd, standInWords: ["Taste it free", "Refill forever"] },
-    },
-  ],
-  coCreated: [
-    {
-      id: "artists",
-      ...unassigned,
-      ground: "cream",
-      beats: ["With artists", "from each culture,"],
-      visual: { kind: "legends", legends, counts: [1, 3] },
-    },
-    {
-      id: "fountain",
-      ...unassigned,
-      ground: "navy",
-      beats: ["we build real, handmade", "Fountains of Youth"],
-      visual: { kind: "picture", art: media.fountainRender, standInWords: ["Real, handmade", "Fountains of Youth"] },
-    },
-    {
-      id: "map",
-      ...unassigned,
-      ground: "glaze",
-      beats: ["in their own LA neighborhoods,", "pouring reclaimed water."],
-      visual: { kind: "map", pins: communityPins },
-    },
-    {
-      id: "pass-it-on",
-      ...unassigned,
-      ground: "cream",
-      beats: ["And the vessel?", "Your kid paints it", "at school", "and gives it to you."],
-      visual: { kind: "picture", art: media.passItOn, standInWords: ["The vessel?", "Your kid paints it", "at school", "Pass It On"] },
-    },
-  ],
-};
-
-const GUERRILLA_LINE: keyof typeof guerrillaDrafts = "popUp";
-
 /**
  * The presenter clicks on the first word of each scene. The deck then makes the changes of that scene, one for each beat.
- * A beat is one phrase of about one second.
+ * A beat is one phrase of about one second. Each scene is one row of the table "Script in the deck" in the pitch script.
  */
 export const sections: Section[] = [
   {
     id: "hook",
-    name: "Hook and concept",
+    name: "Hook",
     scenes: [
       {
         id: "every-culture",
@@ -166,17 +120,17 @@ export const sections: Section[] = [
         visual: { kind: "legend", legends },
       },
       {
-        id: "soon",
+        id: "youth",
         ...unassigned,
-        ground: "navy",
-        beats: ["By 2032, LA will be drinking", "its own recycled water."],
-        visual: { kind: "photoWords", photo: media.laPhoto, steps: [null, "2032"] },
+        ground: "cream",
+        beats: ["But youth", "isn’t about age.", "It’s about exciting", "your inner child."],
+        visual: { kind: "words", steps: ["Youth", "isn’t about age", "It’s about exciting", "your inner child"] },
       },
       {
         id: "toilet-to-tap",
         ...unassigned,
         ground: "navy",
-        beats: ["But the slogan", "“toilet-to-tap” isn’t very attractive."],
+        beats: ["So instead of", "“toilet-to-tap”"],
         visual: {
           kind: "headline",
           clipping: { marked: "‘Toilet-to-Tap’", after: "Water Project Ready to Begin", paper: "Los Angeles Daily News", date: "April 16, 2000" },
@@ -186,14 +140,14 @@ export const sections: Section[] = [
         id: "a-story",
         ...unassigned,
         ground: "cream",
-        beats: ["So we’re giving it", "a story already embedded", "in cultures of the world."],
+        beats: ["We want to tell", "a more youthful", "and playful story."],
         visual: { kind: "legends", legends, counts: [1, 2, 3] },
       },
       {
         id: "title",
         ...unassigned,
         ground: "glaze",
-        beats: ["This is, Fountain of Youth."],
+        beats: ["Introducing: Fountain of Youth."],
         visual: { kind: "title", treatment: media.titleTreatment, vessel: media.vesselGreek },
       },
     ],
@@ -202,7 +156,6 @@ export const sections: Section[] = [
         text: "The Metropolitan Water District plans to distribute reclaimed water for drinking by 2032, through its Pure Water program.",
         source: "Pando brief, Prompt 4",
       },
-      { text: "LADWP aims to have its own local water recycling plant in operation by the end of 2027.", source: "Pando brief, Prompt 4" },
       {
         text: "The brief names two barriers: the “toilet-to-tap” name, and distrust in communities with fresh memories of mistreatment by public agencies on public health.",
         source: "Pando brief, Prompt 4",
@@ -212,12 +165,7 @@ export const sections: Section[] = [
         source: "California Water Environment Association",
         url: "https://www.cwea.org/news/whats-the-origin-of-toilet-to-tap/",
       },
-      {
-        text: "The photo of the Hollywood Hills is by Mundanemetal, under CC BY-SA 4.0. We changed its colour.",
-        source: "Wikimedia Commons",
-        url: "https://commons.wikimedia.org/wiki/File:Hollywood_Hills_with_view_of_the_Hollywood_Sign.jpg",
-      },
-      { text: "The three pictures in the ovals are cut from the final label sheet. They are soft until Sara sends the art at full size." },
+      { text: "The three pictures in the ovals are cut from Sara’s final labels." },
     ],
   },
   {
@@ -231,86 +179,58 @@ export const sections: Section[] = [
     ],
   },
   {
-    id: "product",
-    name: "Product",
+    id: "bottle",
+    name: "Bottle",
     scenes: [
       {
         id: "vessel",
         ...unassigned,
-        ground: "cream",
-        beats: ["It comes in", "a refillable clay vessel,", "with limited-edition labels", "from each culture’s legend."],
+        ground: "glaze",
+        beats: ["It comes in", "a refillable clay vessel."],
         visual: {
           kind: "vessel",
           shots: [
             { words: null, vessels: [media.vesselPlain] },
             { words: "Clay.", vessels: [media.vesselPlain] },
-            { words: "Limited edition", vessels: [media.vesselGreek] },
-            { words: "Three legends", vessels: [media.vesselGreek, media.vesselSpanish, media.vesselJapanese] },
           ],
         },
       },
       {
         id: "uses",
         ...unassigned,
-        ground: "glaze",
-        beats: ["Drink it,", "refill it,", "then grow something in it."],
+        ground: "cream",
+        beats: ["It’s beautiful,", "refillable, and", "isn’t just a vessel", "for water."],
         visual: {
-          kind: "vessel",
+          kind: "planted",
+          vessel: media.vesselGreek,
           shots: [
-            { words: "Drink it.", vessels: [media.vesselGreek] },
-            { words: "Refill it.", vessels: [media.vesselGreekTurned] },
-            { words: "Grow in it.", vessels: [media.vesselGreekSide] },
+            { words: "Beautiful.", planting: null },
+            { words: "Refillable.", planting: null },
+            { words: "A vase.", planting: bouquet },
+            { words: "A planter.", planting: grownPlant },
           ],
         },
       },
     ],
     facts: [
       { text: "The vessel is refillable earthenware. After the water is gone, it is a vase or a planter." },
+      { text: "The flowers and the plants are renders of scanned plants from Poly Haven (CC0), put behind the bottle render. A photo of the real bottle with real plants replaces them." },
       { text: "The three limited-edition labels are Greek (Hebe, vase painting), Spanish (Remedios Varo) and Japanese (Yoro Falls, Hokusai)." },
       { text: "The glaze artwork on the label is by N. Moses, an artist from Los Angeles." },
       { text: "The bottle pictures are early renders of Sam’s model with the final label. Sam’s final render replaces them." },
-      { text: "Sam holds the real bottle while this slide is on the screen." },
+      { text: "Sam holds the real bottle while the first bottle slide is on the screen." },
     ],
   },
   {
     id: "people",
-    name: "Personas and placements",
+    name: "People and ads",
     scenes: [
       {
-        id: "jordan",
-        ...unassigned,
-        ground: "cream",
-        beats: ["Jordan, 26,", "buys water as a lifestyle."],
-        visual: { kind: "persona", persona: { name: "Jordan", age: 26, home: "Silver Lake", photo: media.jordanPhoto } },
-      },
-      { id: "social", ...unassigned, ground: "navy", beats: ["We meet her on TikTok,", "Instagram"], visual: { kind: "phone", video: media.socialAd } },
-      {
-        id: "magazine",
+        id: "audience",
         ...unassigned,
         ground: "glaze",
-        beats: ["and in LA Magazine."],
-        visual: { kind: "picture", art: media.magazineSpread, standInWords: ["LA Magazine"] },
-      },
-      {
-        id: "maria",
-        ...unassigned,
-        ground: "cream",
-        beats: ["Maria, 45,", "stopped trusting the tap."],
-        visual: { kind: "persona", persona: { name: "Maria", age: 45, home: "Boyle Heights", photo: media.mariaPhoto } },
-      },
-      {
-        id: "bus-stop",
-        ...unassigned,
-        ground: "navy",
-        beats: ["We meet her", "at her bus stop,", "in Spanish,"],
-        visual: { kind: "picture", art: media.busShelter, standInWords: ["We meet her", "at her bus stop", "En español"] },
-      },
-      {
-        id: "school",
-        ...unassigned,
-        ground: "glaze",
-        beats: ["and through her kids’ school."],
-        visual: { kind: "picture", art: media.kidPainting, standInWords: ["Her kids’ school"] },
+        beats: ["Our campaign", "works together", "with the people of LA."],
+        visual: { kind: "audience", reaches },
       },
     ],
     facts: [
@@ -319,18 +239,91 @@ export const sections: Section[] = [
         text: "Maria is a first-generation mother of two in Boyle Heights. She buys bottled water by the case because she remembers unsafe tap water. Her barrier is distrust of agencies.",
       },
       { text: "Jordan sees the campaign on TikTok, on Instagram and in LA Magazine. Maria sees it on Metro bus shelters in Spanish and through her kids’ school." },
+      { text: "The print ad runs as an LA Magazine spread and, in Spanish, on Metro bus shelters. Sara makes both." },
     ],
   },
   {
-    id: "guerrilla",
-    name: "Guerrilla",
-    scenes: guerrillaDrafts[GUERRILLA_LINE],
+    id: "fountains",
+    name: "Fountains",
+    scenes: [
+      {
+        id: "fountains",
+        ...unassigned,
+        ground: "navy",
+        beats: ["Collaborating with local artists", "from each culture,", "we build handmade", "Fountains of Youth"],
+        visual: { kind: "picture", art: media.fountainRender, standInWords: ["Local artists", "from each culture", "Handmade", "Fountains of Youth"] },
+      },
+      { id: "map", ...unassigned, ground: "glaze", beats: ["in every neighborhood."], visual: { kind: "map", pins: fountainPins } },
+    ],
     facts: [
       { text: "Each Fountain of Youth pours purified reclaimed water. Anyone with a vessel refills for free." },
-      { text: "In Pass It On, kids paint a vessel at school and give it to a parent or grandparent on Mother’s Day, May 9, 2027." },
-      { text: "Pass It On starts in spring 2027. The fountains open in summer 2027. A flagship fountain opens with the LADWP plant at the end of 2027." },
-      { text: "The communities are candidates and are not contacted yet: the Greek community around St. Sophia Cathedral, Boyle Heights and Little Tokyo." },
+      { text: "The fountains open in summer 2027. A flagship fountain opens with the LADWP plant at the end of 2027." },
+      { text: "The communities on the map are candidates and are not contacted yet: the Greek community around St. Sophia Cathedral, Little Tokyo and Boyle Heights." },
       { text: "The map outlines are from the US Census Bureau (2023). The pin positions are from OpenStreetMap contributors." },
+    ],
+  },
+  {
+    id: "kids",
+    name: "Kids",
+    scenes: [
+      {
+        id: "sticker",
+        ...unassigned,
+        ground: "cream",
+        beats: ["The picture", "on every label", "is a sticker.", "Through a partnership", "with LAUSD,"],
+        visual: {
+          kind: "sticker",
+          ...stickerLabels,
+          drawing: media.kidDrawing,
+          steps: [
+            { words: "The picture", pose: "on", editions: 1 },
+            { words: "on every label", pose: "on", editions: 3 },
+            { words: "A sticker.", pose: "lifted", editions: 3 },
+            { words: "A partnership", pose: "lifted", editions: 3 },
+            { words: "with LAUSD", pose: "lifted", editions: 3 },
+          ],
+        },
+      },
+      {
+        id: "students",
+        ...unassigned,
+        ground: "cream",
+        beats: ["We’ll give bottles", "to students,", "where they can peel it off", "and draw what joy looks like", "in their culture."],
+        visual: {
+          kind: "sticker",
+          ...stickerLabels,
+          drawing: media.kidDrawing,
+          steps: [
+            { words: "Bottles", pose: "lifted", editions: 3 },
+            { words: "for students", pose: "lifted", editions: 3 },
+            { words: "Peel it off", pose: "off", editions: 3 },
+            { words: "Draw joy", pose: "drawn", editions: 3 },
+            { words: "in their culture", pose: "drawn", editions: 3 },
+          ],
+        },
+      },
+      {
+        id: "home",
+        ...unassigned,
+        ground: "glaze",
+        beats: ["They take it home,", "pour the first glass", "for their family,", "then plant something in it", "and watch it grow."],
+        visual: {
+          kind: "planted",
+          vessel: media.vesselGreek,
+          shots: [
+            { words: "Take it home", planting: null },
+            { words: "The first glass", planting: null },
+            { words: "For their family", planting: null },
+            { words: "Plant something", planting: youngPlant },
+            { words: "Watch it grow", planting: grownPlant },
+          ],
+        },
+      },
+    ],
+    facts: [
+      { text: "The oval on each label is a sticker. Kids peel it off and draw their own design from their own culture in its place." },
+      { text: "The vessels go to LAUSD classrooms as an arts project in spring 2027. LAUSD is not contacted yet." },
+      { text: "The drawing on these slides must be a real drawing by a child. Until one arrives, the oval stays empty." },
     ],
   },
   {
@@ -341,8 +334,8 @@ export const sections: Section[] = [
         id: "close",
         ...unassigned,
         ground: "glaze",
-        beats: ["Fountain of Youth.", ...taglineHalves],
-        visual: { kind: "title", treatment: media.titleTreatment, vessel: media.vesselGreek, launchLine: talk.launchLine },
+        beats: [...taglineHalves],
+        visual: { kind: "title", treatment: media.titleTreatment, vessel: media.vesselGreek, taglineStep: 0, launchLine: talk.launchLine },
       },
       {
         id: "thanks",

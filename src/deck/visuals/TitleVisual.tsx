@@ -8,7 +8,13 @@ import { Wordmark } from "../parts/Wordmark";
 import type { VisualProps } from "./visualProps";
 
 const presenters = new Intl.ListFormat("en", { type: "conjunction" }).format(team);
-const LAUNCH_LINE_STEP = talk.taglineHalves.length;
+const LAST_HALF = talk.taglineHalves.length - 1;
+
+/** The step at which the first half of the tagline comes in. The thank-you slide shows the tagline from the start, and a scene with no tagline step never shows it. */
+function firstTaglineStep({ taglineStep, thanks }: VisualOf<"title">) {
+  if (thanks) return Number.NEGATIVE_INFINITY;
+  return taglineStep ?? Number.POSITIVE_INFINITY;
+}
 
 function Thanks() {
   return (
@@ -20,10 +26,10 @@ function Thanks() {
   );
 }
 
-/** The name comes first. Each half of the tagline then comes in on its own beat. The thank-you slide shows all parts at once. */
+/** The name is always there. Each half of the tagline comes in on its own beat, and the launch line comes in with the last half. */
 export function TitleVisual({ visual, step }: VisualProps<VisualOf<"title">>) {
   const { treatment, vessel, launchLine, thanks } = visual;
-  const shownThrough = thanks ? Number.POSITIVE_INFINITY : step;
+  const halvesShown = step - firstTaglineStep(visual);
   return (
     <>
       <div className="absolute inset-y-0 left-words-x flex w-[1120px] flex-col justify-center">
@@ -32,13 +38,13 @@ export function TitleVisual({ visual, step }: VisualProps<VisualOf<"title">>) {
         </h1>
         <div className="mt-8 font-display text-title font-medium">
           {talk.taglineHalves.map((half, position) => (
-            <Reveal key={half} shown={shownThrough > position}>
+            <Reveal key={half} shown={halvesShown >= position}>
               <p>{half}</p>
             </Reveal>
           ))}
         </div>
         {launchLine && (
-          <Reveal shown={shownThrough >= LAUNCH_LINE_STEP} className="mt-10 text-body">
+          <Reveal shown={halvesShown >= LAST_HALF} className="mt-10 text-body">
             <p>{launchLine}</p>
           </Reveal>
         )}

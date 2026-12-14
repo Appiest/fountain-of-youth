@@ -1,8 +1,8 @@
 import { talk } from "@/content/beats";
 import { Wordmark } from "./Wordmark";
 
-/** wide: the words have the full width. column: a picture stands on the right. */
-type Measure = "wide" | "column";
+/** wide: the words have the full width. column: a picture stands on the right. besideVessel: the slim bottle stands on the right. */
+type Measure = "wide" | "column" | "besideVessel";
 
 type SizeStep = { longestWord: number; letters: number; size: string };
 
@@ -16,10 +16,14 @@ const sizeSteps: Record<Measure, SizeStep[]> = {
     { longestWord: 5, letters: 5, size: "text-poster" },
     { longestWord: 8, letters: 40, size: "text-display" },
   ],
+  besideVessel: [
+    { longestWord: 5, letters: 5, size: "text-poster" },
+    { longestWord: 11, letters: 40, size: "text-display" },
+  ],
 };
 
-const wordmarkSize: Record<Measure, string> = { wide: "text-poster", column: "text-display" };
-const boxWidth: Record<Measure, string> = { wide: "right-words-x", column: "w-words-column" };
+const wordmarkSize: Record<Measure, string> = { wide: "text-poster", column: "text-display", besideVessel: "text-display" };
+const boxWidth: Record<Measure, string> = { wide: "right-words-x", column: "w-words-column", besideVessel: "w-words-beside-vessel" };
 
 function sizeFor(words: string, measure: Measure) {
   const longestWord = Math.max(...words.split(/\s+/).map((word) => word.length));

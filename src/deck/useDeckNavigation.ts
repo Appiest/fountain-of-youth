@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import type { BeatPosition } from "./deckOrder";
 
-type DeckPosition = BeatPosition & { ready: boolean };
+/** `started` is true when a forward click started the scene on the screen. Only then does the timer of the scene run. */
+type DeckPosition = BeatPosition & { ready: boolean; started: boolean };
 
 /**
  * scene: a click goes to the first beat of the next scene, and the deck makes the other beats of a scene at their set times.
@@ -52,15 +53,21 @@ function retreatBeat(current: DeckPosition, stepCounts: number[]): DeckPosition 
   return { ...current, index: current.index - 1, step: lastStep(current.index - 1, stepCounts) };
 }
 
+/** A scene that the deck opened on, or went back to, waits on its first beat. The first forward click starts it and does not leave it. */
+function waitsForStart(current: DeckPosition, stepCounts: number[]) {
+  return !current.started && current.step === 0 && lastStep(current.index, stepCounts) > 0;
+}
+
 function advanceScene(current: DeckPosition, stepCounts: number[]): DeckPosition {
+  if (waitsForStart(current, stepCounts)) return { ...current, started: true };
   if (current.index === stepCounts.length - 1) return { ...current, step: lastStep(current.index, stepCounts) };
-  return { ...current, index: current.index + 1, step: 0 };
+  return { ...current, index: current.index + 1, step: 0, started: true };
 }
 
 /** Back goes to the last beat of the scene before, where nothing is on a timer. */
 function retreatScene(current: DeckPosition, stepCounts: number[]): DeckPosition {
-  if (current.index === 0) return { ...current, step: 0 };
-  return { ...current, index: current.index - 1, step: lastStep(current.index - 1, stepCounts) };
+  if (current.index === 0) return { ...current, step: 0, started: false };
+  return { ...current, index: current.index - 1, step: lastStep(current.index - 1, stepCounts), started: false };
 }
 
 const moves = {
@@ -81,7 +88,7 @@ function hasModifier(event: KeyboardEvent) {
 }
 
 export function useDeckNavigation(stepCounts: number[], { stride, interceptForward }: NavigationOptions) {
-  const [position, setPosition] = useState<DeckPosition>({ index: 0, step: 0, ready: false });
+  const [position, setPosition] = useState<DeckPosition>({ index: 0, step: 0, ready: false, started: false });
   const pointerStart = useRef<number | null>(null);
   const holds = useRef(0);
   const intercept = useRef(interceptForward);
@@ -114,10 +121,10 @@ export function useDeckNavigation(stepCounts: number[], { stride, interceptForwa
     () => setPosition((current) => (current.step < lastStep(current.index, stepCounts) ? { ...current, step: current.step + 1 } : current)),
     [stepCounts],
   );
-  const goToSlide = useCallback((index: number) => setPosition((current) => ({ ...current, index, step: 0 })), []);
+  const goToSlide = useCallback((index: number) => setPosition((current) => ({ ...current, index, step: 0, started: false })), []);
 
   useEffect(() => {
-    const followHash = () => setPosition({ ...positionFromHash(stepCounts), ready: true });
+    const followHash = () => setPosition({ ...positionFromHash(stepCounts), ready: true, started: false });
     followHash();
     window.addEventListener("hashchange", followHash);
     return () => window.removeEventListener("hashchange", followHash);
@@ -182,5 +189,7 @@ export function useDeckNavigation(stepCounts: number[], { stride, interceptForwa
     [back],
   );
 
-  return { ...position, next, back, stepWithinSlide, goToSlide, holdAdvance, handlePointerDown, handlePointerUp, handleContextMenu };
+  const waitingForStart = stride === "scene" && waitsForStart(position, stepCounts);
+
+  return { ...position, waitingForStart, next, back, stepWithinSlide, goToSlide, holdAdvance, handlePointerDown, handlePointerUp, handleContextMenu };
 }

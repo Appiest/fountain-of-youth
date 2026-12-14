@@ -37,7 +37,7 @@ function useSpeakerViewSync(position: BeatPosition, next: () => void, back: () =
   }, [position.index, position.step, post]);
 }
 
-/** After a click on a scene, the deck makes the other beats of that scene at their set times. The last beat waits for the next click. */
+/** After a click starts a scene, the deck makes the other beats of that scene at their set times. The last beat waits for the next click. */
 function useTimedBeats(isOn: boolean, entry: BeatEntry, seconds: number, stepWithinSlide: () => void) {
   useEffect(() => {
     if (!isOn || isLastBeatOfSlide(entry) || seconds <= 0) return;
@@ -89,16 +89,16 @@ function useDeckDrive(timedBeatsOn: boolean) {
     stride,
     interceptForward: () => (onScreen.current ? noteForwardClick(onScreen.current.beat) : false),
   });
-  const { index, step, ready, stepWithinSlide, goToSlide } = navigation;
+  const { index, step, ready, started, waitingForStart, stepWithinSlide, goToSlide } = navigation;
   const entry = entryAt({ index, step });
-  const seconds = secondsOf(entry.beat);
+  const seconds = waitingForStart ? 0 : secondsOf(entry.beat);
 
   useEffect(() => {
     onScreen.current = entry;
     markBeatStart();
   }, [entry, markBeatStart]);
 
-  useTimedBeats(ready && stride === "scene", entry, seconds, stepWithinSlide);
+  useTimedBeats(ready && started && stride === "scene", entry, seconds, stepWithinSlide);
 
   const startOrStopRehearsal = () => {
     if (rehearsal === "off") goToSlide(0);

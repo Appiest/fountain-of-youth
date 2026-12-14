@@ -43,6 +43,7 @@
   --spacing-clock: 48px;
   --spacing-words-x: 92px;
   --spacing-words-column: 860px;
+  --spacing-words-beside-vessel: 1100px;
   --spacing-picture-x: 1400px;
 
   --shadow-lift: 0 1px 2px rgb(3 24 58 / 0.12), 0 10px 28px -8px rgb(3 24 58 / 0.3);
@@ -111,10 +112,6 @@
   opacity: 0.3;
 }
 
-@utility kodachrome {
-  filter: saturate(1.32) contrast(1.1) sepia(0.16) brightness(0.98);
-}
-
 @layer components {
   .clock-fill {
     clip-path: inset(0 calc(100% - var(--clock-to)) 0 0);
@@ -141,6 +138,40 @@
     transition: font-size 150ms var(--ease-drawn);
   }
 
+  /* The oval of the label picture, as a share of the label: measured on the final labels (990 by 1402 px). */
+  .sticker-place {
+    position: absolute;
+    top: 18.2%;
+    left: 50.1%;
+    height: 63.6%;
+    translate: -50% 0;
+    aspect-ratio: 282 / 382;
+  }
+
+  /* The fold goes from the top edge to the right edge. The part of the sticker beyond the fold is cut off, and StickerFlap draws it folded back. */
+  .sticker-lifted {
+    clip-path: polygon(0 0, 31.9% 0, 100% 68.1%, 100% 100%, 0 100%);
+  }
+
+  .sticker-off {
+    transform: translate(-64%, 36%) rotate(-11deg);
+    filter: drop-shadow(10px 16px 14px rgb(3 24 58 / 0.38));
+  }
+
+  .sticker-flap {
+    filter: drop-shadow(-7px 9px 9px rgb(3 24 58 / 0.4));
+  }
+
+  .sticker-fan-left {
+    transform-origin: 50% 100%;
+    transform: translate(-24%, 1%) rotate(-7deg);
+  }
+
+  .sticker-fan-right {
+    transform-origin: 50% 100%;
+    transform: translate(24%, 1%) rotate(7deg);
+  }
+
   .enter-fade {
     animation: fade-in 150ms linear both;
   }
@@ -155,10 +186,6 @@
       animation: swap-in 150ms var(--ease-drawn) both;
     }
 
-    .enter-push {
-      animation: push 9s linear both;
-    }
-
     .marker-on {
       animation: marker-sweep 380ms var(--ease-ui) both;
     }
@@ -169,6 +196,12 @@
 
     .zooms {
       transition: scale 320ms var(--ease-ui);
+    }
+
+    .sticker {
+      transition:
+        transform 320ms var(--ease-drawn),
+        filter 320ms var(--ease-drawn);
     }
   }
 
@@ -209,12 +242,6 @@
 @keyframes fade-in {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes push {
-  to {
-    scale: 1.06;
   }
 }
 
