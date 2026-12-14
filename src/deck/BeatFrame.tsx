@@ -10,13 +10,11 @@ type BeatFrameProps = {
   /** True in the audience window. Video plays only there. */
   live: boolean;
   showBeatLabel: boolean;
-  /** True on a review link: the label moves up, clear of the Feedback button in the corner of the window. */
-  beatLabelRaised?: boolean;
   showAssetTags: boolean;
 };
 
 /** The slide fills the stage edge to edge. */
-export function BeatFrame({ entry, live, showBeatLabel, beatLabelRaised = false, showAssetTags }: BeatFrameProps) {
+export function BeatFrame({ entry, live, showBeatLabel, showAssetTags }: BeatFrameProps) {
   const { slide, index, step } = entry;
   return (
     <div className="stage relative overflow-hidden bg-navy">
@@ -24,7 +22,7 @@ export function BeatFrame({ entry, live, showBeatLabel, beatLabelRaised = false,
         <BeatVisual visual={slide.visual} step={step} live={live} />
         {showAssetTags && <AssetTags assets={assetsOf(slide.visual)} />}
         {showBeatLabel && (
-          <p className={`pointer-events-none absolute right-8 text-fineprint opacity-70 figures-tabular ${beatLabelRaised ? "bottom-28" : "bottom-5"}`}>
+          <p className="pointer-events-none absolute right-8 bottom-5 text-fineprint opacity-70 figures-tabular">
             Slide {index + 1}, beat {step + 1}
           </p>
         )}

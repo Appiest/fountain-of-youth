@@ -10,6 +10,18 @@ export function toggleFullscreen() {
   void document.documentElement.requestFullscreen({ navigationUI: "hide" });
 }
 
+/** True while the deck fills the screen. */
+export function useIsFullscreen() {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  useEffect(() => {
+    const update = () => setIsFullscreen(document.fullscreenElement !== null);
+    update();
+    document.addEventListener("fullscreenchange", update);
+    return () => document.removeEventListener("fullscreenchange", update);
+  }, []);
+  return isFullscreen;
+}
+
 export type KeyBindings = Record<string, () => void>;
 
 /** True while the person types in a text field, where a key is a letter and not a deck command. */

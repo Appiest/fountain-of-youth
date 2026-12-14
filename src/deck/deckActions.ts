@@ -1,4 +1,3 @@
-import { feedback } from "@/content/feedback";
 import { asset } from "@/lib/asset";
 
 export type DeckActionId =
@@ -14,8 +13,6 @@ export type DeckActionId =
   | "beatLabel"
   | "assetTags"
   | "print"
-  | "feedback"
-  | "recentChanges"
   | "notes";
 
 export type DeckActions = Record<DeckActionId, () => void>;
@@ -44,17 +41,9 @@ const presenterGroups: MenuItem[][] = [
   ],
 ];
 
-const reviewGroup: MenuItem[] = [
-  { id: "feedback", label: "Feedback on this slide", keyName: "C" },
-  { id: "recentChanges", label: "Recent changes" },
-];
-
 const closeGroup: MenuItem[] = [{ id: "notes", label: "Hide notes", keyName: "N" }];
 
-/** The feedback rows show only on a review link. */
-export function menuGroupsFor(reviewing: boolean): MenuItem[][] {
-  return [moveGroup, ...presenterGroups, ...(reviewing ? [reviewGroup] : []), closeGroup];
-}
+export const menuGroups: MenuItem[][] = [moveGroup, ...presenterGroups, closeGroup];
 
 export function openSpeakerView() {
   window.open(asset("/speaker/"), "fountain-of-youth-speaker", "width=1280,height=820");
@@ -62,8 +51,4 @@ export function openSpeakerView() {
 
 export function openPrintView() {
   window.open(asset("/print/"), "_blank");
-}
-
-export function openRecentChanges() {
-  window.open(`https://github.com/${feedback.repository}/commits/main`, "_blank", "noopener");
 }

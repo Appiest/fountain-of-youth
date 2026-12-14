@@ -4,7 +4,7 @@ import { Check, DotsThree, X } from "@phosphor-icons/react";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { Fact } from "@/content/types";
 import {
-  menuGroupsFor,
+  menuGroups,
   type DeckActionId,
   type DeckActions,
   type MenuItem,
@@ -76,11 +76,10 @@ function MenuRow({
 type DeckMenuProps = {
   actions: DeckActions;
   switches: DeckSwitches;
-  reviewing: boolean;
   onClose: () => void;
 };
 
-function DeckMenu({ actions, switches, reviewing, onClose }: DeckMenuProps) {
+function DeckMenu({ actions, switches, onClose }: DeckMenuProps) {
   const menu = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -97,7 +96,7 @@ function DeckMenu({ actions, switches, reviewing, onClose }: DeckMenuProps) {
         onKeyDown={moveMenuFocus}
         className="flex flex-col"
       >
-        {menuGroupsFor(reviewing).map((group, groupIndex) => (
+        {menuGroups.map((group, groupIndex) => (
           <div
             key={groupIndex}
             role="group"
@@ -152,8 +151,6 @@ type NotesBoxProps = {
   entry: BeatEntry;
   switches: DeckSwitches;
   actions: DeckActions;
-  /** True on a review link, where the menu has the feedback rows. */
-  reviewing: boolean;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
 };
@@ -172,7 +169,6 @@ export function NotesBox({
   entry,
   switches,
   actions,
-  reviewing,
   onToggleMenu,
   onCloseMenu,
 }: NotesBoxProps) {
@@ -226,7 +222,6 @@ export function NotesBox({
         <DeckMenu
           actions={actions}
           switches={switches}
-          reviewing={reviewing}
           onClose={onCloseMenu}
         />
       )}

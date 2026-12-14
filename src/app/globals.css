@@ -69,7 +69,7 @@
   }
 
   body {
-    background: var(--color-navy-deep);
+    background: white;
     color: var(--color-cream);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
