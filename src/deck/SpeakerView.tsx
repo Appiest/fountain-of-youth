@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowCounterClockwise, CaretLeft, CaretRight, CheckCircle, CursorClick, HourglassMedium, Warning } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CaretLeft, CaretRight, CheckCircle, HourglassMedium, Warning } from "@phosphor-icons/react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { talk } from "@/content/beats";
 import { BeatFrame } from "./BeatFrame";
@@ -57,7 +57,7 @@ function paceOf(clock: Clock) {
 const controlClass =
   "flex h-11 items-center gap-2 rounded-xl bg-navy-raised px-4 text-sm font-bold transition-[background-color,scale] duration-150 ease-ui hover:bg-navy active:scale-[0.96]";
 
-/** The script of the section on the screen. A click mark shows each phrase on which the presenter clicks. */
+/** The script of the section on the screen. Each line is one beat, and the presenter presses → on its first word. A gap divides the scenes. */
 function ScriptLines({ current }: { current: BeatEntry }) {
   const currentLine = useRef<HTMLLIElement>(null);
   const sectionBeats = orderedBeats.filter((entry) => entry.slide.sectionId === current.slide.sectionId);
@@ -76,10 +76,9 @@ function ScriptLines({ current }: { current: BeatEntry }) {
             key={beat.id}
             ref={isCurrent ? currentLine : undefined}
             aria-current={isCurrent ? "step" : undefined}
-            className={`grid grid-cols-[3.5rem_1.75rem_1fr] gap-3 text-2xl leading-snug ${startsScene ? "not-first:mt-3" : ""} ${isCurrent ? "" : "opacity-45"}`}
+            className={`grid grid-cols-[3.5rem_1fr] gap-3 text-2xl leading-snug ${startsScene ? "not-first:mt-3" : ""} ${isCurrent ? "" : "opacity-45"}`}
           >
             <span className="pt-1 text-base font-bold text-gold-lit figures-tabular">{clockText(beat.time)}</span>
-            <span className="pt-1">{startsScene && <CursorClick size={24} weight="fill" aria-label="Click on this phrase" />}</span>
             <span>
               {startsScene && slide.speaker && <b className="mr-2 text-glaze">{slide.speaker}</b>}
               {beat.phrase ?? "Nobody speaks."}

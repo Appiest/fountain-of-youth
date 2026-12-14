@@ -5,7 +5,6 @@ export type DeckActionId =
   | "next"
   | "back"
   | "skipVideo"
-  | "timedBeats"
   | "rehearse"
   | "copyTimes"
   | "forgetTimes"
@@ -31,7 +30,6 @@ const moveGroup: MenuItem[] = [
 
 const presenterGroups: MenuItem[][] = [
   [
-    { id: "timedBeats", label: "Play the beats of a scene by timer", keyName: "T" },
     { id: "rehearse", label: "Record beat times", keyName: "R" },
     { id: "copyTimes", label: "Copy recorded times" },
     { id: "forgetTimes", label: "Forget recorded times" },

@@ -6,13 +6,13 @@ import { BeatFrame } from "./BeatFrame";
 import { NotesBox } from "./NotesBox";
 import { openPrintView, openRecentChanges, openSpeakerView, type DeckActions } from "./deckActions";
 import { DeckHoldContext } from "./deckHold";
-import { entryAt, isLastBeatOfSlide, slides, stepCounts, type BeatEntry, type BeatPosition } from "./deckOrder";
+import { entryAt, slides, stepCounts, type BeatEntry, type BeatPosition } from "./deckOrder";
 import { FeedbackCard } from "./feedback/FeedbackCard";
 import { useReviewKey } from "./feedback/useReviewKey";
 import { preloadImage, preloadVideo } from "./mediaCache";
 import { toggleFullscreen, useIdleCursor, useKeyBindings, useStageScale } from "./presenterHooks";
 import { useDeckChannel } from "./useDeckChannel";
-import { useDeckNavigation, type Stride } from "./useDeckNavigation";
+import { useDeckNavigation } from "./useDeckNavigation";
 import { usePersistedFlag } from "./usePersistedFlag";
 import { useRecordedPace, type Rehearsal } from "./useRecordedPace";
 import { assetsOf } from "./visuals";
@@ -37,15 +37,6 @@ function useSpeakerViewSync(position: BeatPosition, next: () => void, back: () =
     latest.current = { index: position.index, step: position.step };
     post({ type: "position", ...latest.current });
   }, [position.index, position.step, post]);
-}
-
-/** After a click starts a scene, the deck makes the other beats of that scene at their set times. The last beat waits for the next click. */
-function useTimedBeats(isOn: boolean, entry: BeatEntry, seconds: number, stepWithinSlide: () => void) {
-  useEffect(() => {
-    if (!isOn || isLastBeatOfSlide(entry) || seconds <= 0) return;
-    const timer = window.setTimeout(stepWithinSlide, seconds * 1000);
-    return () => window.clearTimeout(timer);
-  }, [isOn, entry, seconds, stepWithinSlide]);
 }
 
 type Panel = { notes: boolean; facts: boolean; menu: boolean };
@@ -92,25 +83,21 @@ function useFeedbackCard() {
   return { reviewKey, reviewing, open, show, hide };
 }
 
-/** Joins the navigation, the timer of a scene and the rehearsal recorder. While `held` is true the timer waits, so the slide stays as it is under a note that somebody writes. */
-function useDeckDrive(timedBeatsOn: boolean, held: boolean) {
+/** Joins the navigation and the rehearsal recorder. Each beat waits for a key or a click: the deck never goes on by itself. */
+function useDeckDrive() {
   const { rehearsal, secondsOf, toggleRehearsal, markBeatStart, noteForwardClick, copyRecorded, forgetRecorded } = useRecordedPace();
-  const stride: Stride = timedBeatsOn && rehearsal === "off" ? "scene" : "beat";
   const onScreen = useRef<BeatEntry | null>(null);
   const navigation = useDeckNavigation(stepCounts, {
-    stride,
     interceptForward: () => (onScreen.current ? noteForwardClick(onScreen.current.beat) : false),
   });
-  const { index, step, ready, started, waitingForStart, stepWithinSlide, goToSlide } = navigation;
+  const { index, step, goToSlide } = navigation;
   const entry = entryAt({ index, step });
-  const seconds = waitingForStart ? 0 : secondsOf(entry.beat);
+  const seconds = secondsOf(entry.beat);
 
   useEffect(() => {
     onScreen.current = entry;
     markBeatStart();
   }, [entry, markBeatStart]);
-
-  useTimedBeats(ready && started && !held && stride === "scene", entry, seconds, stepWithinSlide);
 
   const startOrStopRehearsal = () => {
     if (rehearsal === "off") goToSlide(0);
@@ -123,9 +110,8 @@ function useDeckDrive(timedBeatsOn: boolean, held: boolean) {
 export function Deck() {
   const [beatLabelOn, toggleBeatLabel] = usePersistedFlag("fountain-of-youth:beat-label", true);
   const [assetTagsOn, toggleAssetTags] = usePersistedFlag("fountain-of-youth:asset-tags", true);
-  const [timedBeatsOn, toggleTimedBeats] = usePersistedFlag("fountain-of-youth:timed-beats", true);
   const feedbackCard = useFeedbackCard();
-  const drive = useDeckDrive(timedBeatsOn, feedbackCard.open);
+  const drive = useDeckDrive();
   const { index, step, ready, entry, seconds, rehearsal, next, back, holdAdvance, handlePointerDown, handlePointerUp, handleContextMenu } = drive;
   const { panel, toggleNotes, toggleFacts, toggleMenu, closeMenu, escape } = useNotesPanel();
   const cursorIsIdle = useIdleCursor();
@@ -138,7 +124,6 @@ export function Deck() {
     next: () => next(),
     back,
     skipVideo: () => next(true),
-    timedBeats: toggleTimedBeats,
     rehearse: drive.startOrStopRehearsal,
     copyTimes: drive.copyRecorded,
     forgetTimes: drive.forgetRecorded,
@@ -161,7 +146,6 @@ export function Deck() {
     s: actions.speakerView,
     p: actions.print,
     a: actions.assetTags,
-    t: actions.timedBeats,
     r: actions.rehearse,
     c: actions.feedback,
     Escape: feedbackCard.open ? feedbackCard.hide : escape,
@@ -189,7 +173,7 @@ export function Deck() {
           menuOpen={panel.menu}
           factsOpen={panel.facts}
           entry={entry}
-          switches={{ timedBeats: timedBeatsOn, rehearse: rehearsal !== "off", beatLabel: beatLabelOn, assetTags: assetTagsOn }}
+          switches={{ rehearse: rehearsal !== "off", beatLabel: beatLabelOn, assetTags: assetTagsOn }}
           actions={actions}
           reviewing={feedbackCard.reviewing}
           onToggleMenu={toggleMenu}

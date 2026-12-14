@@ -68,7 +68,3 @@ export function entryAt({ index, step }: BeatPosition) {
 export function entryAfter(entry: BeatEntry) {
   return orderedBeats[entry.number + 1];
 }
-
-export function isLastBeatOfSlide(entry: BeatEntry) {
-  return entry.step === stepCounts[entry.index] - 1;
-}
