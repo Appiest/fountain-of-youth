@@ -111,6 +111,14 @@
   color: var(--color-navy);
 }
 
+/* Burnt orange in shadow, lit a little behind the middle like a studio backdrop. Shadows on it are darker, so they still read. */
+@utility ground-dark {
+  background-color: color-mix(in srgb, var(--color-gold) 24%, black);
+  background-image: radial-gradient(ellipse 55% 65% at 50% 50%, color-mix(in srgb, var(--color-gold) 52%, black), color-mix(in srgb, var(--color-gold) 24%, black) 78%);
+  color: var(--color-cream-raised);
+  --contact-shadow: rgb(0 0 0 / 0.55);
+}
+
 @layer components {
   /* The oval of the label picture, as a share of the label: measured on the final labels (990 by 1402 px). */
   .sticker-place {

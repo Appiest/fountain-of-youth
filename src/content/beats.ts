@@ -190,7 +190,7 @@ export const sections: Section[] = [
       {
         id: "vessel",
         speaker: "Sam",
-        ground: "white",
+        ground: "dark",
         beats: ["The water comes in a refillable clay vessel with limited edition artwork from each culture’s legend."],
         visual: {
           kind: "vessel",

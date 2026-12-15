@@ -1,7 +1,7 @@
 export type TeamMember = "Alene" | "Christine" | "Sara" | "Sam" | "Brendan";
 
-/** Slides are white. The legends and the artisans' collage lie on grainy terracotta clay. */
-export type Ground = "white" | "cream";
+/** Slides are white. The legends and the artisans' collage lie on grainy terracotta clay. The three bottles stand on dark burnt orange, like a studio product shot. */
+export type Ground = "white" | "cream" | "dark";
 
 export type Asset = {
   /** Path under /public. While it is null the beat shows its stand-in. */
