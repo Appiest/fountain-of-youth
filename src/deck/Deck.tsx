@@ -7,7 +7,7 @@ import { NotesBox } from "./NotesBox";
 import { SlideCrossfade } from "./SlideCrossfade";
 import { openPrintView, openSpeakerView, type DeckActions } from "./deckActions";
 import { DeckHoldContext } from "./deckHold";
-import { entryAt, slides, stepCounts, type BeatEntry, type BeatPosition } from "./deckOrder";
+import { entryAt, firstSlideNumber, firstTalkSlide, slideHeading, slides, stepCounts, type BeatEntry, type BeatPosition } from "./deckOrder";
 import { preloadImage, preloadVideo } from "./mediaCache";
 import { PresentButton } from "./PresentButton";
 import { toggleFullscreen, useIdleCursor, useIsFullscreen, useKeyBindings, useStageScale } from "./presenterHooks";
@@ -79,6 +79,7 @@ function useDeckDrive() {
   const onScreen = useRef<BeatEntry | null>(null);
   const navigation = useDeckNavigation(stepCounts, {
     interceptForward: () => (onScreen.current ? noteForwardClick(onScreen.current.beat) : false),
+    firstSlideNumber,
   });
   const { index, step, goToSlide } = navigation;
   const entry = entryAt({ index, step });
@@ -90,7 +91,7 @@ function useDeckDrive() {
   }, [entry, markBeatStart]);
 
   const startOrStopRehearsal = () => {
-    if (rehearsal === "off") goToSlide(0);
+    if (rehearsal === "off") goToSlide(firstTalkSlide);
     toggleRehearsal();
   };
 
@@ -152,7 +153,7 @@ export function Deck() {
             <SlideCrossfade
               entry={entry}
               render={(shown) => (
-                <section aria-label={`Slide ${shown.index + 1} of ${slides.length}, beat ${shown.step + 1}: ${shown.slide.name}`}>
+                <section aria-label={slideHeading(shown)}>
                   <BeatFrame entry={shown} live showBeatLabel={beatLabelOn} showAssetTags={assetTagsOn} />
                 </section>
               )}

@@ -162,6 +162,12 @@ const aiPhotoNote = {
  */
 export const sections: Section[] = [
   {
+    id: "title",
+    name: "Title",
+    scenes: [{ id: "cover", speaker: null, ground: "cream", beats: [null], visual: { kind: "cover", logo, picture: fountain, surface: stone } }],
+    facts: [],
+  },
+  {
     id: "hook",
     name: "Hook",
     scenes: [

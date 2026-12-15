@@ -9,6 +9,8 @@ type DeckPosition = BeatPosition & { ready: boolean };
 type NavigationOptions = {
   /** Runs before a forward click. When it returns true, the click does not move the deck. */
   interceptForward?: () => boolean;
+  /** The number of the first slide in the address: 0 when the deck starts with a cover, 1 when it does not. */
+  firstSlideNumber?: number;
 };
 
 const SWIPE_DISTANCE_PX = 60;
@@ -19,15 +21,17 @@ function clamp(value: number, low: number, high: number) {
   return Math.min(Math.max(value, low), high);
 }
 
-function positionFromHash(stepCounts: number[]): BeatPosition {
+function positionFromHash(stepCounts: number[], firstSlideNumber: number): BeatPosition {
   const [slidePart, beatPart] = window.location.hash.slice(1).split(".");
-  const index = clamp((Number.parseInt(slidePart, 10) || 1) - 1, 0, stepCounts.length - 1);
+  const slideNumber = Number.parseInt(slidePart, 10);
+  const index = Number.isNaN(slideNumber) ? 0 : clamp(slideNumber - firstSlideNumber, 0, stepCounts.length - 1);
   const step = clamp((Number.parseInt(beatPart, 10) || 1) - 1, 0, stepCounts[index] - 1);
   return { index, step };
 }
 
-function hashFor({ index, step }: BeatPosition) {
-  return step === 0 ? `#${index + 1}` : `#${index + 1}.${step + 1}`;
+function hashFor({ index, step }: BeatPosition, firstSlideNumber: number) {
+  const slideNumber = index + firstSlideNumber;
+  return step === 0 ? `#${slideNumber}` : `#${slideNumber}.${step + 1}`;
 }
 
 function lastStep(index: number, stepCounts: number[]) {
@@ -58,7 +62,7 @@ function hasModifier(event: KeyboardEvent) {
   return event.metaKey || event.ctrlKey || event.altKey;
 }
 
-export function useDeckNavigation(stepCounts: number[], { interceptForward }: NavigationOptions) {
+export function useDeckNavigation(stepCounts: number[], { interceptForward, firstSlideNumber = 1 }: NavigationOptions) {
   const [position, setPosition] = useState<DeckPosition>({ index: 0, step: 0, ready: false });
   const pointerStart = useRef<number | null>(null);
   const holds = useRef(0);
@@ -90,16 +94,16 @@ export function useDeckNavigation(stepCounts: number[], { interceptForward }: Na
   const goToSlide = useCallback((index: number) => setPosition((current) => ({ ...current, index, step: 0 })), []);
 
   useEffect(() => {
-    const followHash = () => setPosition({ ...positionFromHash(stepCounts), ready: true });
+    const followHash = () => setPosition({ ...positionFromHash(stepCounts, firstSlideNumber), ready: true });
     followHash();
     window.addEventListener("hashchange", followHash);
     return () => window.removeEventListener("hashchange", followHash);
-  }, [stepCounts]);
+  }, [stepCounts, firstSlideNumber]);
 
   useEffect(() => {
     if (!position.ready) return;
-    window.history.replaceState(null, "", hashFor(position));
-  }, [position]);
+    window.history.replaceState(null, "", hashFor(position, firstSlideNumber));
+  }, [position, firstSlideNumber]);
 
   useEffect(() => {
     const forward = (event: KeyboardEvent) => next(event.shiftKey);

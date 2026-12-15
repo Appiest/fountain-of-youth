@@ -48,6 +48,7 @@ export type Frame = { art: Asset; name?: string; place?: string; focus?: string 
  * Where a visual has a list of steps, the list has one entry for each beat.
  */
 export type Visual =
+  | { kind: "cover"; logo: Asset; picture: Asset; surface: Asset }
   | { kind: "photo"; frames: Frame[] }
   | { kind: "legendMap"; land: Asset; surface: Asset; pins: LegendPin[]; fountain: Asset }
   | { kind: "persona"; portrait: Portrait; scene: Frame }

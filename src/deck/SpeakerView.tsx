@@ -5,7 +5,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { talk } from "@/content/beats";
 import { BeatFrame } from "./BeatFrame";
 import { ScaledStage } from "./ScaledStage";
-import { entryAfter, entryAt, orderedBeats, slides, type BeatEntry, type BeatPosition } from "./deckOrder";
+import { entryAfter, entryAt, orderedBeats, slideHeading, type BeatEntry, type BeatPosition } from "./deckOrder";
 import { useKeyBindings } from "./presenterHooks";
 import { useDeckChannel } from "./useDeckChannel";
 
@@ -155,7 +155,7 @@ export function SpeakerView() {
 
       <section className="overflow-auto pr-2 lg:col-start-1 lg:row-start-2">
         <h1 className="mb-4 text-xl font-bold">
-          Slide {entry.index + 1} of {slides.length}, beat {entry.step + 1}: {entry.slide.name}
+          {slideHeading(entry)}
         </h1>
         <ScriptLines current={entry} />
       </section>

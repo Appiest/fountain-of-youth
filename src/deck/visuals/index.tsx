@@ -3,6 +3,7 @@ import type { Asset, Visual, VisualOf } from "@/content/types";
 import { LegendMapVisual } from "./LegendMapVisual";
 import { LegendVisual } from "./LegendVisual";
 import { CollageVisual } from "./CollageVisual";
+import { CoverVisual } from "./CoverVisual";
 import { PersonaVisual } from "./PersonaVisual";
 import { PhotoVisual } from "./PhotoVisual";
 import { RevealVisual } from "./RevealVisual";
@@ -15,6 +16,7 @@ import type { VisualProps } from "./visualProps";
 type Kind = Visual["kind"];
 
 const renderers: { [K in Kind]: ComponentType<VisualProps<VisualOf<K>>> } = {
+  cover: CoverVisual,
   photo: PhotoVisual,
   legendMap: LegendMapVisual,
   persona: PersonaVisual,
@@ -30,6 +32,7 @@ const renderers: { [K in Kind]: ComponentType<VisualProps<VisualOf<K>>> } = {
 const framesOf = (frames: { art: Asset }[]) => frames.map((frame) => frame.art);
 
 const assetReaders: { [K in Kind]: (visual: VisualOf<K>) => Asset[] } = {
+  cover: (visual) => [visual.logo, visual.picture, visual.surface],
   photo: (visual) => framesOf(visual.frames),
   legendMap: (visual) => [visual.land, visual.surface, visual.fountain],
   persona: (visual) => [visual.portrait.photo, visual.scene.art],

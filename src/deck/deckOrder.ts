@@ -48,6 +48,26 @@ function speakerOf(scene: Scene, step: number) {
 
 export const stepCounts = slides.map((slide) => slide.beats.length);
 
+/** The cover is on the screen before the talk, so it is slide 0 and the first slide of the talk stays slide 1. */
+export const firstSlideNumber = slides[0].visual.kind === "cover" ? 0 : 1;
+
+/** The slide where the talk starts: the first one after the cover. */
+export const firstTalkSlide = 1 - firstSlideNumber;
+
+const lastSlideNumber = slides.length - 1 + firstSlideNumber;
+
+/** "Slide 3, beat 2". The cover is the "Title slide". */
+export function positionLabel({ index, step }: BeatPosition) {
+  const number = index + firstSlideNumber;
+  return number === 0 ? "Title slide" : `Slide ${number}, beat ${step + 1}`;
+}
+
+/** "Slide 3 of 16, beat 2: Bottle", for the speaker view and for screen readers. */
+export function slideHeading({ index, step, slide }: BeatEntry) {
+  const number = index + firstSlideNumber;
+  return number === 0 ? "Title slide" : `Slide ${number} of ${lastSlideNumber}, beat ${step + 1}: ${slide.name}`;
+}
+
 function timedEntries() {
   let time = 0;
   let number = 0;

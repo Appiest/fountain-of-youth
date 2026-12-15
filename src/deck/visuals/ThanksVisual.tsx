@@ -1,12 +1,11 @@
-import { talk, team } from "@/content/beats";
+import { talk } from "@/content/beats";
 import type { VisualOf } from "@/content/types";
 import { Logo } from "../parts/Logo";
 import { Medallion } from "../parts/Medallion";
 import { Photo } from "../parts/Photo";
 import { PortraitArt } from "../parts/PortraitArt";
+import { presenterNames } from "../parts/presenters";
 import type { VisualProps } from "./visualProps";
-
-const presenters = new Intl.ListFormat("en", { type: "conjunction" }).format(team);
 
 /**
  * The product shot fills the slide, with the logo small in the top left corner.
@@ -32,7 +31,7 @@ export function ThanksVisual({ visual, step }: VisualProps<VisualOf<"thanks">>) 
       </ul>
       <div key={saysThanks ? "thanks" : "tagline"} className="enter-swap absolute top-[600px] left-words-x w-[860px] text-navy">
         <p className="font-display text-title font-bold text-balance">{saysThanks ? "Thank you" : talk.tagline}</p>
-        {saysThanks && <p className="mt-3 text-body">{presenters}</p>}
+        {saysThanks && <p className="mt-3 text-body">{presenterNames}</p>}
       </div>
     </>
   );
