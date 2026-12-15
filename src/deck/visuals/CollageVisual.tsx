@@ -48,13 +48,16 @@ function CameraControls() {
   );
 }
 
+/** The first phone waits until the slide has started to fade in. The others come on a key press, so they start at once. */
+const SLIDE_FADE_STARTED_MS = 120;
+
 /** A studio photo filling the screen of an upright iPhone in camera mode, as if the artisan is about to have their picture taken. */
 function ArtisanPhone({ card, place, order }: { card: ArtisanCard; place: string; order: number }) {
   if (!card.studio.src) return null;
   return (
     <figure
       className={`phone-in absolute rounded-[64px] bg-phone p-3.5 shadow-float ${place}`}
-      style={{ animationDelay: `${120 + order * 90}ms` }}
+      style={{ animationDelay: `${order === 0 ? SLIDE_FADE_STARTED_MS : 0}ms` }}
     >
       <div className="relative overflow-hidden rounded-[52px] text-white" style={screen}>
         <img
@@ -73,16 +76,14 @@ function ArtisanPhone({ card, place, order }: { card: ArtisanCard; place: string
 
 /**
  * The three artisans fan out on the terracotta clay, each in an iPhone camera; the first, from St. Sophia, stands in front in the middle.
- * The phones pop up from the bottom, the middle one first, once the slide has started to fade in.
+ * One phone pops up from the bottom on each beat: the middle one, then the left, then the right.
  */
-export function CollageVisual({ visual }: VisualProps<VisualOf<"collage">>) {
+export function CollageVisual({ visual, step }: VisualProps<VisualOf<"collage">>) {
   return (
     <>
       {visual.surface.src && <img src={asset(visual.surface.src)} alt="" className="absolute inset-0 h-full w-full" />}
       <div className="absolute inset-0 flex items-center justify-center">
-        {visual.cards.map((card, order) => (
-          <ArtisanPhone key={card.studio.src} card={card} place={fan[order] ?? fan[0]} order={order} />
-        ))}
+        {visual.cards.map((card, order) => order <= step && <ArtisanPhone key={card.studio.src} card={card} place={fan[order] ?? fan[0]} order={order} />)}
       </div>
     </>
   );

@@ -1,8 +1,9 @@
 import type { ComponentType } from "react";
 import type { Asset, Visual, VisualOf } from "@/content/types";
-import { FountainVisual } from "./FountainVisual";
+import { LegendMapVisual } from "./LegendMapVisual";
 import { LegendVisual } from "./LegendVisual";
 import { CollageVisual } from "./CollageVisual";
+import { PersonaVisual } from "./PersonaVisual";
 import { PhotoVisual } from "./PhotoVisual";
 import { RevealVisual } from "./RevealVisual";
 import { StickerVisual } from "./StickerVisual";
@@ -15,7 +16,8 @@ type Kind = Visual["kind"];
 
 const renderers: { [K in Kind]: ComponentType<VisualProps<VisualOf<K>>> } = {
   photo: PhotoVisual,
-  fountain: FountainVisual,
+  legendMap: LegendMapVisual,
+  persona: PersonaVisual,
   legend: LegendVisual,
   reveal: RevealVisual,
   thanks: ThanksVisual,
@@ -29,10 +31,11 @@ const framesOf = (frames: { art: Asset }[]) => frames.map((frame) => frame.art);
 
 const assetReaders: { [K in Kind]: (visual: VisualOf<K>) => Asset[] } = {
   photo: (visual) => framesOf(visual.frames),
-  fountain: (visual) => [visual.photo],
+  legendMap: (visual) => [visual.land, visual.surface, visual.fountain],
+  persona: (visual) => [visual.portrait.photo, visual.scene.art],
   legend: (visual) => [visual.surface, ...visual.legends.map((legend) => legend.card)],
   reveal: (visual) => [visual.backdrop.art],
-  thanks: (visual) => [visual.backdrop.art, visual.logo],
+  thanks: (visual) => [visual.backdrop.art, visual.logo, ...visual.family.map((portrait) => portrait.photo)],
   video: (visual) => [visual.video],
   vessel: (visual) => visual.shots.flatMap((shot) => shot.vessels),
   collage: (visual) => [visual.surface, ...visual.cards.map((card) => card.studio)],

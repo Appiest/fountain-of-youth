@@ -1,4 +1,4 @@
-import type { ArtisanCard, Asset, Frame, Legend, Section, TeamMember, VideoAsset } from "./types";
+import type { ArtisanCard, Asset, Fact, Frame, Legend, LegendPin, Portrait, Section, TeamMember, VideoAsset } from "./types";
 
 export const talk = {
   title: "Fountain of Youth",
@@ -53,9 +53,35 @@ const stone = delivered("/media/clay-grain.webp", "Terracotta clay texture", "Ch
 const fountain = { ...delivered("/media/fountain-greek.webp", "A Greek marble fountain", "Christine", "A white marble fountain in a sunlit Greek courtyard, water rising from its top bowl and spilling into the basin"), credit: "AI-generated image (Figma)" };
 
 
+/** The land of the world, drawn from the Natural Earth outlines by assets/tools/make-world-map.mjs. */
+const worldLand = delivered("/media/world-map.svg", "World map", "Brendan", "The land of the world", "Natural Earth land outlines (public domain), Equal Earth projection");
+
+/**
+ * The cultures with a pin on the first slide. Each tells of water that makes people young again or lets them live very long.
+ * The first three are the legends of the script. Every entry names the page that supports it, and the facts of the slide list them.
+ */
+const legendPins: LegendPin[] = [
+  { place: "Greece", legend: "Hebe, the goddess of youth, gives Iolaus his youth back. Her myth has no fountain.", latitude: 37.98, longitude: 23.73, source: "Wikipedia, Hebe", url: "https://en.wikipedia.org/wiki/Hebe_(mythology)" },
+  { place: "Spain", legend: "The chroniclers Oviedo (1535) and Gómara (1551) wrote that Ponce de León looked for a fountain of youth. He never wrote of one.", latitude: 40.42, longitude: -3.7, source: "Wikipedia, Fountain of Youth", url: "https://en.wikipedia.org/wiki/Fountain_of_Youth" },
+  { place: "Japan", legend: "The water of Yōrō Falls is said to nourish the old, and in a folk tale a woodcutter drinks from a spring and turns young.", latitude: 35.28, longitude: 136.53, source: "Wikipedia, The Fountain of Youth (fairy tale)", url: "https://en.wikipedia.org/wiki/The_Fountain_of_Youth_(fairy_tale)" },
+  { place: "Iran", legend: "Khidr drinks from the Water of Life, Āb-i Ḥayāt, and lives for ever.", latitude: 35.69, longitude: 51.39, source: "Wikipedia, Khidr", url: "https://en.wikipedia.org/wiki/Khidr" },
+  { place: "Ethiopia", legend: "Herodotus tells of a spring whose water may be why the long-lived Ethiopians reach 120 years (Histories 3.23). His Ethiopia is not the country of today.", latitude: 9.03, longitude: 38.74, source: "Herodotus, Histories 3.23", url: "https://cts.perseids.org/read/greekLit/tlg0016/tlg001/perseus-eng2/3.23.1-3.23.4" },
+  { place: "India", legend: "The old sage Chyavana bathes in a lake with the Ashvins and comes out young.", latitude: 28.61, longitude: 77.21, source: "Wikipedia, Chyavana", url: "https://en.wikipedia.org/wiki/Chyavana" },
+  { place: "Korea", legend: "In the folk tale of the spring of youth, an old man drinks at a spring and becomes young.", latitude: 37.57, longitude: 126.98, source: "Weekly Kyunghyang", url: "https://weekly.khan.co.kr/article/8086" },
+  { place: "Germany", legend: "The Jungbrunnen, the mythical fountain that brings back lost youth, which Lucas Cranach painted in 1546.", latitude: 52.52, longitude: 13.41, source: "Staatliche Museen zu Berlin", url: "https://www.smb.museum/en/online-offers/detail/looked-at-the-fountain-of-youth-from-lucas-cranach-dae/" },
+  { place: "France", legend: "In the Roman d’Alexandre, of the 1170s, a spring makes 56 old companions of Alexander thirty again.", latitude: 48.86, longitude: 2.35, source: "Wikipedia, Fountain of Youth", url: "https://en.wikipedia.org/wiki/Fountain_of_Youth" },
+  { place: "Hawaii", legend: "The Water of Life of Kāne makes a sick king as strong as in the days of his youth.", latitude: 21.31, longitude: -157.86, source: "Sacred Texts, The Water of Life of Ka-ne", url: "https://sacred-texts.com/pac/hloh/hloh10.htm" },
+  { place: "Bimini, in the Bahamas", legend: "The chronicler Peter Martyr wrote in 1516 of an island here with a spring that makes old men young. Nobody knows if the Taíno told the story.", latitude: 25.73, longitude: -79.3, source: "Wikipedia, Fountain of Youth", url: "https://en.wikipedia.org/wiki/Fountain_of_Youth" },
+  { place: "New Zealand", legend: "In the Māori story the Moon bathes in Te Waiora a Tāne, the living water of Tāne, and is made new. The water renews the Moon, not people.", latitude: -41.29, longitude: 174.78, source: "Encyclopedia Mythica, Waiora", url: "https://pantheon.org/articles/w/waiora.html" },
+];
+
+const pinFacts: Fact[] = legendPins.map(({ place, legend, source, url }) => ({ text: `Pin on ${place}: ${legend}`, source, url }));
+
 const products = {
   lineup: approved("products/courtyard-lineup", "The three bottles stand side by side on a stone ledge in a sunny courtyard"),
   closing: approved("products/closing-product", "The three bottles stand by a glass of water on a stone ledge in warm light"),
+  /** Stands in for a photo of Abuela Lupe and her granddaughter planting a cutting in the bottle. */
+  windowsill: { ...approved("products/windowsill-vase", "The Japanese bottle holds a plant cutting on a sunlit windowsill"), needs: "Abuela Lupe and her granddaughter plant a cutting in the bottle", standIn: true },
 };
 
 const photos = {
@@ -67,7 +93,32 @@ const photos = {
   lupe: campaign("lupe-homecoming", "Abuela Lupe, delighted, as her granddaughter shows her the bottle she decorated at school"),
   firstPour: campaign("family-first-pour", "Abuela Lupe pours the first glass from the bottle for her granddaughter"),
   plant: campaign("plant-growth-closeup", "A plant grows from the bottle while Abuela Lupe and her granddaughter look on"),
+  /** Stands in for a second photo of children at play. */
+  classroom: { ...campaign("classroom-drawing", "Children draw on clay bottles at a classroom table"), needs: "A second photo of children at play" },
 };
+
+/**
+ * Pictures that Brendan asked for on Dec 14 and that nobody has made yet. A photo slide keeps the photo of the beat before
+ * until the file arrives; a persona slide shows its story photo.
+ */
+const wanted = {
+  playWithGrandparent: awaited("Children play outside while a grandparent with a Fountain of Youth bottle joins in", "Christine", "Children play while a grandparent holds a Fountain of Youth bottle"),
+  playWithGrandparents: awaited("A second photo of children at play with older people who hold Fountain of Youth bottles", "Christine", "Children and grandparents play together, the grandparents with Fountain of Youth bottles"),
+  meiHeadshot: awaited("A headshot of Mei, facing the camera", "Christine", "Mei"),
+  bottleAtHome: awaited("The family holds the bottle at home, before the first glass", "Christine", "The family holds the bottle at home"),
+};
+
+/** Abuela Lupe's face, from the photo of her story. */
+const lupePortrait: Portrait = { photo: photos.lupe, name: "Abuela Lupe", face: { x: 0.76, y: 0.308 }, span: 0.66 };
+const meiPortrait: Portrait = { photo: wanted.meiHeadshot, name: "Mei", face: { x: 0.5, y: 0.46 }, span: 1 };
+
+/** The ones who love you, from left to right on the wall of the closing slide. */
+const family: Portrait[] = [
+  { photo: photos.family, name: "The father", face: { x: 0.2, y: 0.25 }, span: 0.5 },
+  { photo: photos.family, name: "The granddaughter", face: { x: 0.492, y: 0.37 }, span: 0.42 },
+  { photo: photos.family, name: "The mother", face: { x: 0.82, y: 0.31 }, span: 0.5 },
+  { photo: photos.firstPour, name: "Abuela Lupe", face: { x: 0.532, y: 0.244 }, span: 0.5 },
+];
 
 /** The three artisans, in the order of the legends: the first stands in the middle of the fan, the second to its left and the third to its right. */
 const artisans: ArtisanCard[] = [
@@ -97,6 +148,9 @@ const media = {
 };
 
 
+/** The Spanish vessel stands in the middle, with the Greek on its left and the Japanese on its right. */
+const threeVessels = [media.vesselSpanish, media.vesselGreek, media.vesselJapanese];
+
 /** The label in front has the sticker. Its oval picture is the sticker that comes off. */
 const stickerLabels = { front: media.labelGreek, sticker: media.hebeArt, behind: [media.labelSpanish, media.labelJapanese] };
 
@@ -107,8 +161,8 @@ const aiPhotoNote = {
 };
 
 /**
- * Each scene is one line of the pitch script, and each beat is one click. A scene has more than one beat only where
- * the picture changes on the click: the legends, the sticker, and the slogan turning into the thanks.
+ * Each scene is one line of the pitch script, and each beat is one press of the right arrow.
+ * A scene has one beat for each part of its line that brings a change of the picture.
  */
 export const sections: Section[] = [
   {
@@ -119,12 +173,12 @@ export const sections: Section[] = [
         id: "every-culture",
         speaker: "Brendan",
         ground: "white",
-        beats: ["Every culture has a legend about a Fountain of Youth."],
-        visual: { kind: "fountain", photo: fountain },
+        beats: ["Every culture", "has a legend", "about a Fountain of Youth."],
+        visual: { kind: "legendMap", land: worldLand, surface: stone, pins: legendPins, fountain },
       },
       {
         id: "legends",
-        speaker: ["Sara", "Sam", "Alene"],
+        speaker: ["Sara", "Sam", "Brendan"],
         ground: "cream",
         beats: ["The Greeks had Hebe.", "Spain had Ponce de León.", "Japan had Yoro Falls."],
         visual: { kind: "legend", legends, surface: stone },
@@ -133,8 +187,8 @@ export const sections: Section[] = [
         id: "youth",
         speaker: "Christine",
         ground: "white",
-        beats: ["But youth isn’t about age. It’s about exciting your inner child."],
-        visual: { kind: "photo", frames: [{ art: photos.chalk }] },
+        beats: ["But youth", "isn’t about age.", "It’s about exciting", "your inner child."],
+        visual: { kind: "photo", frames: [{ art: photos.chalk }, { art: photos.classroom }, { art: wanted.playWithGrandparent }, { art: wanted.playWithGrandparents }] },
       },
       {
         id: "toilet-to-tap",
@@ -171,6 +225,8 @@ export const sections: Section[] = [
       { text: "The postcards tell the legends as cultural stories. They are not photos of confirmed places." },
       { text: "Postcard pictures: Hebe by Élisabeth Vigée Le Brun (public domain), Ponce de León from a hand-coloured engraving, Yoro Falls from a photo. Check the licences of the engraving and the photo before the deck is shared." },
       { text: "The fountain on the first slide is an AI-generated image (Figma). Its water is animated in the deck." },
+      { text: "The world map on the first slide is drawn from the Natural Earth land outlines (public domain), in the Equal Earth projection. A pin marks a culture, not an exact place." },
+      ...pinFacts,
       aiPhotoNote,
     ],
   },
@@ -191,10 +247,10 @@ export const sections: Section[] = [
         id: "vessel",
         speaker: "Sam",
         ground: "dark",
-        beats: ["The water comes in a refillable clay vessel with limited edition artwork from each culture’s legend."],
+        beats: ["The water comes in a refillable clay vessel with", "limited edition artwork from each culture’s legend."],
         visual: {
           kind: "vessel",
-          shots: [{ vessels: [media.vesselSpanish, media.vesselGreek, media.vesselJapanese] }],
+          shots: [{ vessels: threeVessels }, { vessels: threeVessels, closeOnLabels: true }],
         },
       },
       {
@@ -236,22 +292,22 @@ export const sections: Section[] = [
         id: "mei",
         speaker: "Sara",
         ground: "white",
-        beats: ["Mei discovers the brand at our real Fountains of Youth:"],
-        visual: { kind: "photo", frames: [{ art: photos.mei }] },
+        beats: ["Mei", "discovers the brand at our real Fountains of Youth:"],
+        visual: { kind: "persona", portrait: meiPortrait, scene: { art: photos.mei } },
       },
       {
         id: "artisans",
         speaker: "Sara",
         ground: "cream",
-        beats: ["Built by local artisans representing the cultures the legends are from."],
+        beats: ["Built by local artisans", "representing the cultures", "the legends are from."],
         visual: { kind: "collage", cards: artisans, surface: stone },
       },
       {
         id: "lupe",
         speaker: "Sam",
         ground: "white",
-        beats: ["Abuela Lupe discovers the brand when her granddaughter brings home a bottle she decorated at school."],
-        visual: { kind: "photo", frames: [{ art: photos.lupe }] },
+        beats: ["Abuela Lupe", "discovers the brand when her granddaughter brings home a bottle she decorated at school."],
+        visual: { kind: "persona", portrait: lupePortrait, scene: { art: photos.lupe } },
       },
     ],
     facts: [
@@ -270,15 +326,15 @@ export const sections: Section[] = [
         id: "first-glass",
         speaker: "Christine",
         ground: "white",
-        beats: ["They take the bottle home, pour the first glass for their family,"],
-        visual: { kind: "photo", frames: [{ art: photos.firstPour }] },
+        beats: ["They take the bottle home,", "pour the first glass for their family,"],
+        visual: { kind: "photo", frames: [{ art: wanted.bottleAtHome }, { art: photos.firstPour }] },
       },
       {
         id: "grow",
         speaker: "Christine",
         ground: "white",
-        beats: ["then plant something in it and watch it grow."],
-        visual: { kind: "photo", frames: [{ art: photos.plant }] },
+        beats: ["then plant something in it", "and watch it grow."],
+        visual: { kind: "photo", frames: [{ art: products.windowsill }, { art: photos.plant }] },
       },
     ],
     facts: [aiPhotoNote],
@@ -292,7 +348,7 @@ export const sections: Section[] = [
         speaker: "Brendan",
         ground: "white",
         beats: [`This is ${talk.tagline}`, null],
-        visual: { kind: "thanks", backdrop: closingShot, logo },
+        visual: { kind: "thanks", backdrop: closingShot, logo, family },
       },
     ],
     facts: [{ text: "The campaign launches in spring 2027, before the LADWP recycling plant opens at the end of 2027.", source: "Pando brief, Prompt 4" }],

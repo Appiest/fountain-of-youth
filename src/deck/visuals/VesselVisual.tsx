@@ -18,6 +18,7 @@ function MainVessel({ view, viewBefore }: { view: Asset; viewBefore?: Asset }) {
   );
 }
 
+/** The bottles stand in a row. On a close shot the camera moves in from the ground up, so the labels fill the slide and the necks leave it. */
 export function VesselVisual({ visual, step }: VisualProps<VisualOf<"vessel">>) {
   const shot = atStep(visual.shots, step);
   const [main, ...beside] = shot.vessels;
@@ -25,7 +26,7 @@ export function VesselVisual({ visual, step }: VisualProps<VisualOf<"vessel">>) 
   return (
     <>
       <PictureColumn centered>
-        <div className="relative aspect-[312/1048] h-[880px]">
+        <div className={`camera relative aspect-[312/1048] h-[880px] origin-bottom ${shot.closeOnLabels ? "scale-[1.65]" : ""}`}>
           <MainVessel view={main} viewBefore={viewBefore} />
           {beside.map((vessel, position) => (
             <div key={vessel.needs} className={`enter-part absolute inset-y-0 ${besidePosition[position]}`}>

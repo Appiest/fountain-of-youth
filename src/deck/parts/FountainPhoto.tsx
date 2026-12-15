@@ -1,6 +1,5 @@
-import type { VisualOf } from "@/content/types";
-import { Photo } from "../parts/Photo";
-import type { VisualProps } from "./visualProps";
+import type { Asset } from "@/content/types";
+import { Photo } from "./Photo";
 
 /**
  * The lines that water runs along in the fountain photo, in stage pixels: the jet rising out of the top bowl,
@@ -25,10 +24,10 @@ const BASIN_SURFACE = 932;
  * A marble fountain in a Greek courtyard. Drops run down its streams and up its jet. Each stream is a strip of drops that
  * slides on the graphics card, so the slide stays smooth on any screen.
  */
-export function FountainVisual({ visual }: VisualProps<VisualOf<"fountain">>) {
+export function FountainPhoto({ photo, className = "" }: { photo: Asset; className?: string }) {
   return (
-    <>
-      <Photo frame={{ art: visual.photo }} className="absolute inset-0" />
+    <div className={`absolute inset-0 ${className}`}>
+      <Photo frame={{ art: photo }} className="absolute inset-0" />
       <div aria-hidden className="pointer-events-none absolute inset-0">
         {streams.map(({ left, top }, order) => (
           <span key={left} className="absolute w-[3px] overflow-hidden opacity-60" style={{ left, top, height: BASIN_SURFACE - top }}>
@@ -39,6 +38,6 @@ export function FountainVisual({ visual }: VisualProps<VisualOf<"fountain">>) {
           <span className="water-rise block w-full" />
         </span>
       </div>
-    </>
+    </div>
   );
 }

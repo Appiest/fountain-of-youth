@@ -56,6 +56,7 @@
   --shadow-float: 0 2px 4px rgb(3 24 58 / 0.14), 0 28px 64px -14px rgb(3 24 58 / 0.5);
   /* For cut-outs with transparent edges, such as the postcards: the shadow follows the outline, not the box. */
   --drop-shadow-float: 0 22px 34px rgb(58 26 16 / 0.32);
+  --drop-shadow-pin: 0 6px 6px rgb(58 26 16 / 0.35);
 
   --ease-drawn: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
@@ -192,6 +193,21 @@
       animation: phone-in 620ms var(--ease-pop) both;
     }
 
+    /* A pin drops onto its place on the world map. It moves by transform, which leaves free the translate that puts its tip on the place. */
+    .pin-in {
+      animation: pin-in 380ms var(--ease-pop) both;
+    }
+
+    /* A person's portrait comes up from below and settles with a small bounce. */
+    .portrait-in {
+      animation: portrait-in 520ms var(--ease-pop) both;
+    }
+
+    /* The camera of the bottle scene moves in on the labels, then holds. */
+    .camera {
+      transition: scale 900ms var(--ease-ui);
+    }
+
     /* Drops slide down each stream and up the jet. Only the strip moves, so the graphics card does the work. */
     .water-fall {
       animation: water-fall 230ms linear infinite;
@@ -224,6 +240,8 @@
   @media (prefers-reduced-motion: reduce) {
     .postcard-in,
     .phone-in,
+    .pin-in,
+    .portrait-in,
     .enter-part,
     .enter-swap {
       animation: fade-in 150ms linear both;
@@ -268,6 +286,20 @@
 @keyframes phone-in {
   from {
     transform: translateY(1000px);
+  }
+}
+
+@keyframes pin-in {
+  from {
+    opacity: 0;
+    transform: translateY(-56px);
+  }
+}
+
+@keyframes portrait-in {
+  from {
+    opacity: 0;
+    transform: translateY(160px);
   }
 }
 

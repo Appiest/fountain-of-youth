@@ -16,8 +16,8 @@ export type Asset = {
 
 export type VideoAsset = Asset & { src: string; seconds: number; hasSound: boolean };
 
-/** One step of a vessel scene. The first vessel stays in its position, and the others stand beside it. */
-export type VesselShot = { vessels: Asset[] };
+/** One step of a vessel scene. The first vessel stays in its position, and the others stand beside it. With `closeOnLabels` the camera moves in until the labels fill the slide. */
+export type VesselShot = { vessels: Asset[]; closeOnLabels?: boolean };
 
 /** on: the oval is on the label. lifted: one edge is up. off: the oval is beside the label. drawn: a child's drawing is in its place. */
 export type StickerPose = "on" | "lifted" | "off" | "drawn";
@@ -27,6 +27,15 @@ export type StickerStep = { pose: StickerPose; editions: number };
 
 /** A legend of the fountain of youth: its approved postcard, and the country it comes from. */
 export type Legend = { card: Asset; country: string };
+
+/** A culture that tells of water which makes people young again, the place of its pin on the world map, in degrees, and the page that supports it. */
+export type LegendPin = { place: string; legend: string; latitude: number; longitude: number; source: string; url: string };
+
+/**
+ * A person's face, cut from a photo. `face` is the middle of the face, as fractions of the photo's width and height,
+ * and `span` is the share of the photo's height that the portrait shows.
+ */
+export type Portrait = { photo: Asset; name: string; face: { x: number; y: number }; span: number };
 
 /** An artisan's studio photo, and where their face is in it, as fractions of its width and height. The face sets the crop of the upright phone screen. */
 export type ArtisanCard = { studio: Asset; face: { x: number; y: number } };
@@ -40,10 +49,11 @@ export type Frame = { art: Asset; name?: string; place?: string; focus?: string 
  */
 export type Visual =
   | { kind: "photo"; frames: Frame[] }
-  | { kind: "fountain"; photo: Asset }
+  | { kind: "legendMap"; land: Asset; surface: Asset; pins: LegendPin[]; fountain: Asset }
+  | { kind: "persona"; portrait: Portrait; scene: Frame }
   | { kind: "legend"; legends: Legend[]; surface: Asset }
   | { kind: "reveal"; backdrop: Frame }
-  | { kind: "thanks"; backdrop: Frame; logo: Asset }
+  | { kind: "thanks"; backdrop: Frame; logo: Asset; family: Portrait[] }
   | { kind: "video"; video: VideoAsset }
   | { kind: "vessel"; shots: VesselShot[] }
   | { kind: "collage"; cards: ArtisanCard[]; surface: Asset }
