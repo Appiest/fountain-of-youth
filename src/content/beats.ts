@@ -126,13 +126,12 @@ const artisans: ArtisanCard[] = [
 const media = {
   hebeArt: delivered("/media/label-greek-oval.webp", "Greek label art", "Sara", "Hebe pours water from a jug for an old man, in the style of a Greek vase painting"),
   socialAd: {
-    src: "/media/social-ad-blockout-v12.mp4",
+    src: "/media/social-ad.mp4",
     needs: "Final 15 s social ad",
     from: "Brendan",
-    alt: "The 15 second social ad: four LA families share one clay vessel",
-    standIn: true,
-    seconds: 15,
-    hasSound: false,
+    alt: "The 15 second social ad: on a Los Angeles beach a boy brings his grandmother the clay bottle, she drinks and becomes a young girl, and they put his flowers in the bottle",
+    seconds: 15.06,
+    hasSound: true,
   } satisfies VideoAsset,
   vesselGreek: delivered("/media/approved/products/greek.webp", "Final bottle render, Greek label", "Sam", "The clay vessel with the Greek edition label"),
   vesselSpanish: delivered("/media/approved/products/spanish.webp", "Final bottle render, Spanish label", "Sam", "The clay vessel with the Spanish edition label"),

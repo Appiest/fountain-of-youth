@@ -158,7 +158,7 @@ type NotesBoxProps = {
 function scriptLine({ beat, slide }: BeatEntry) {
   if (beat.phrase) return beat.phrase;
   if (slide.visual.kind === "video")
-    return `Nobody speaks. The video plays for ${slide.visual.video.seconds} seconds.`;
+    return `Nobody speaks. The video plays for ${Math.round(slide.visual.video.seconds)} seconds.`;
   if (slide.visual.kind === "cover") return "Press → on the first word of the talk.";
   return "Nobody speaks.";
 }
