@@ -30,6 +30,11 @@ function campaign(file: string, alt: string): Asset {
   return { ...approved(`campaign/${file}`, alt), standIn: true, credit: "AI-generated campaign image" };
 }
 
+/** A campaign photo that Brendan generated with Gemini on Dec 14, with the approved photos as its references. It is a stand-in like the others. */
+function generated(file: string, alt: string): Asset {
+  return { ...delivered(`/media/campaign/${file}.webp`, alt, "Brendan", alt), standIn: true, credit: "AI-generated campaign image (Gemini)" };
+}
+
 /** The logo the team supplied, "Fountain of" over "Youth". Shown as the artwork itself, never retyped. */
 const logo = delivered("/media/logo.png", "Logo", "Christine", "Fountain of Youth");
 
@@ -80,8 +85,6 @@ const pinFacts: Fact[] = legendPins.map(({ place, legend, source, url }) => ({ t
 const products = {
   lineup: approved("products/courtyard-lineup", "The three bottles stand side by side on a stone ledge in a sunny courtyard"),
   closing: approved("products/closing-product", "The three bottles stand by a glass of water on a stone ledge in warm light"),
-  /** Stands in for a photo of Abuela Lupe and her granddaughter planting a cutting in the bottle. */
-  windowsill: { ...approved("products/windowsill-vase", "The Japanese bottle holds a plant cutting on a sunlit windowsill"), needs: "Abuela Lupe and her granddaughter plant a cutting in the bottle", standIn: true },
 };
 
 const photos = {
@@ -93,24 +96,17 @@ const photos = {
   lupe: campaign("lupe-homecoming", "Abuela Lupe, delighted, as her granddaughter shows her the bottle she decorated at school"),
   firstPour: campaign("family-first-pour", "Abuela Lupe pours the first glass from the bottle for her granddaughter"),
   plant: campaign("plant-growth-closeup", "A plant grows from the bottle while Abuela Lupe and her granddaughter look on"),
-  /** Stands in for a second photo of children at play. */
-  classroom: { ...campaign("classroom-drawing", "Children draw on clay bottles at a classroom table"), needs: "A second photo of children at play" },
-};
-
-/**
- * Pictures that Brendan asked for on Dec 14 and that nobody has made yet. A photo slide keeps the photo of the beat before
- * until the file arrives; a persona slide shows its story photo.
- */
-const wanted = {
-  playWithGrandparent: awaited("Children play outside while a grandparent with a Fountain of Youth bottle joins in", "Christine", "Children play while a grandparent holds a Fountain of Youth bottle"),
-  playWithGrandparents: awaited("A second photo of children at play with older people who hold Fountain of Youth bottles", "Christine", "Children and grandparents play together, the grandparents with Fountain of Youth bottles"),
-  meiHeadshot: awaited("A headshot of Mei, facing the camera", "Christine", "Mei"),
-  bottleAtHome: awaited("The family holds the bottle at home, before the first glass", "Christine", "The family holds the bottle at home"),
+  jumpRope: generated("children-jump-rope", "Four children play jump rope in a park, with the Los Angeles skyline behind them"),
+  hopscotch: generated("grandfather-hopscotch", "A grandfather hops through a chalk hopscotch grid with a Fountain of Youth bottle in his hand, and three children cheer"),
+  grandmotherRope: generated("grandmother-jump-rope", "A grandmother jumps rope with four children and holds a Fountain of Youth bottle up"),
+  meiHeadshot: generated("mei-headshot", "Mei smiles at the camera in front of the tiled fountain in Little Tokyo"),
+  bottleAtHome: generated("family-bottle-at-home", "The family stands close around the bottle that the granddaughter brought home"),
+  planting: generated("planting-cutting", "Abuela Lupe holds the bottle steady while her granddaughter puts a plant cutting in it"),
 };
 
 /** Abuela Lupe's face, from the photo of her story. */
 const lupePortrait: Portrait = { photo: photos.lupe, name: "Abuela Lupe", face: { x: 0.76, y: 0.308 }, span: 0.66 };
-const meiPortrait: Portrait = { photo: wanted.meiHeadshot, name: "Mei", face: { x: 0.5, y: 0.46 }, span: 1 };
+const meiPortrait: Portrait = { photo: photos.meiHeadshot, name: "Mei", face: { x: 0.5, y: 0.5 }, span: 0.72 };
 
 /** The ones who love you, from left to right on the wall of the closing slide. */
 const family: Portrait[] = [
@@ -157,7 +153,7 @@ const stickerLabels = { front: media.labelGreek, sticker: media.hebeArt, behind:
 const closingShot: Frame = { art: products.closing };
 
 const aiPhotoNote = {
-  text: "The photos of people are AI-generated campaign stand-ins from the approved image package. Replace them with photos of real LA families before the campaign runs. Their bottles can have imperfect small print; the product shots use the real bottle renders.",
+  text: "The photos of people are AI-generated campaign stand-ins. Most are from the approved image package, and Brendan made six more with Gemini on Dec 14 with those photos as references. Replace them with photos of real LA families before the campaign runs. Their bottles can have imperfect small print; the product shots use the real bottle renders.",
 };
 
 /**
@@ -188,7 +184,7 @@ export const sections: Section[] = [
         speaker: "Christine",
         ground: "white",
         beats: ["But youth", "isn’t about age.", "It’s about exciting", "your inner child."],
-        visual: { kind: "photo", frames: [{ art: photos.chalk }, { art: photos.classroom }, { art: wanted.playWithGrandparent }, { art: wanted.playWithGrandparents }] },
+        visual: { kind: "photo", frames: [{ art: photos.chalk }, { art: photos.jumpRope }, { art: photos.hopscotch }, { art: photos.grandmotherRope }] },
       },
       {
         id: "toilet-to-tap",
@@ -327,14 +323,14 @@ export const sections: Section[] = [
         speaker: "Christine",
         ground: "white",
         beats: ["They take the bottle home,", "pour the first glass for their family,"],
-        visual: { kind: "photo", frames: [{ art: wanted.bottleAtHome }, { art: photos.firstPour }] },
+        visual: { kind: "photo", frames: [{ art: photos.bottleAtHome }, { art: photos.firstPour }] },
       },
       {
         id: "grow",
         speaker: "Christine",
         ground: "white",
         beats: ["then plant something in it", "and watch it grow."],
-        visual: { kind: "photo", frames: [{ art: products.windowsill }, { art: photos.plant }] },
+        visual: { kind: "photo", frames: [{ art: photos.planting }, { art: photos.plant }] },
       },
     ],
     facts: [aiPhotoNote],
