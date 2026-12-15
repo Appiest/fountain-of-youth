@@ -7,6 +7,8 @@ import { videoSource } from "../mediaCache";
 
 const STILL_FRAME_SECONDS = 0.5;
 const HOLD_GRACE_MS = 750;
+/** The longest the deck waits for the first frame. After that a video that does not start no longer holds the deck. */
+const START_WAIT_MS = 4000;
 
 /**
  * feature: plays once from the start and holds the deck until the video ends.
@@ -24,7 +26,12 @@ export function AdVideo({ video, playback, className }: { video: VideoAsset; pla
     const player = element.current;
     if (!player || playback !== "feature") return;
     const release = holdDeck();
-    const safety = window.setTimeout(release, video.seconds * 1000 + HOLD_GRACE_MS);
+    let safety = window.setTimeout(release, START_WAIT_MS);
+    const holdForItsLength = () => {
+      window.clearTimeout(safety);
+      safety = window.setTimeout(release, video.seconds * 1000 + HOLD_GRACE_MS);
+    };
+    player.addEventListener("playing", holdForItsLength, { once: true });
     player.addEventListener("ended", release, { once: true });
     player.addEventListener("error", release, { once: true });
     player.currentTime = 0;
@@ -34,6 +41,7 @@ export function AdVideo({ video, playback, className }: { video: VideoAsset; pla
     });
     return () => {
       window.clearTimeout(safety);
+      player.removeEventListener("playing", holdForItsLength);
       player.removeEventListener("ended", release);
       player.removeEventListener("error", release);
       player.pause();
