@@ -188,8 +188,8 @@ export const sections: Section[] = [
         id: "youth",
         speaker: "Christine",
         ground: "white",
-        beats: ["But youth", "isn’t about age.", "It’s about exciting", "your inner child."],
-        visual: { kind: "photo", frames: [{ art: photos.chalk }, { art: photos.jumpRope }, { art: photos.hopscotch }, { art: photos.grandmotherRope }] },
+        beats: ["But youth isn’t about age.", "It’s about exciting your inner child."],
+        visual: { kind: "photo", frames: [{ art: photos.jumpRope }, { art: photos.grandmotherRope }] },
       },
       {
         id: "toilet-to-tap",
